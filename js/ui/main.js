@@ -685,6 +685,22 @@
   const sfxVolSlider = document.getElementById('sfx-volume-slider');
   const sfxVolLabel = document.getElementById('sfx-volume-label');
   const bgmSelect = document.getElementById('bgm-select');
+  const fontSizeSelect = document.getElementById('font-size-select');
+
+  function applyFontSize(val) {
+    const allowed = ['auto', 'sm', 'md', 'lg', 'xl', 'xxl'];
+    const v = allowed.includes(val) ? val : 'auto';
+    document.documentElement.setAttribute('data-font-size', v);
+    if (fontSizeSelect) fontSizeSelect.value = v;
+  }
+  applyFontSize(state.settings.fontSize || 'auto');
+  if (fontSizeSelect) {
+    fontSizeSelect.addEventListener('change', () => {
+      state.settings.fontSize = fontSizeSelect.value || 'auto';
+      applyFontSize(state.settings.fontSize);
+      saveQuiet();
+    });
+  }
 
   function syncVolUi() {
     const pct = Math.round((typeof state.settings.volume === 'number' ? state.settings.volume : 0.35) * 100);

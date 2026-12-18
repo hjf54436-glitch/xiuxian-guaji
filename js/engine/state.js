@@ -535,6 +535,7 @@
       offlineReport: null,
       settings: {
         theme: 'dark',
+        fontSize: 'auto',
         logFilter: 'all',
         useBreakPill: true,
         autoBreakMinor: false,

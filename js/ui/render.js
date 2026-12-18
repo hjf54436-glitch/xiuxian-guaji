@@ -150,7 +150,7 @@
     if (!Array.isArray(traitIds) || traitIds.length === 0 || !Data.ENEMY_TRAITS) return '';
     return traitIds.map((id) => {
       const t = Data.ENEMY_TRAITS[id];
-      return t ? `<span class="tag xi-tag" style="color:${t.color};border-color:${t.color};font-size:10px" title="${esc(t.name)}：${esc(t.desc)}">${Icons.svg(Icons.getTraitIconName(id), 11)}${esc(t.name)}</span>` : '';
+      return t ? `<span class="tag xi-tag" style="color:${t.color};border-color:${t.color};font-size:0.714rem" title="${esc(t.name)}：${esc(t.desc)}">${Icons.svg(Icons.getTraitIconName(id), 11)}${esc(t.name)}</span>` : '';
     }).filter(Boolean).join(' ');
   }
 
@@ -382,7 +382,7 @@
         </div>
         <div class="bar-track"><div class="bar-fill bar-exp" style="width:${expPct}%"></div></div>
         ${!realm.isTop && p.exp < realm.expRequired && state.idle.enabled && state.idle.mode === 'cultivate' && (p.battleHeat || 0) > 0 ? `
-          <div class="muted" style="font-size:10.5px;text-align:right">炼化速率 ×${Engine.HEAT_CULT_MULT || 2.2}（约 ${Math.ceil((p.battleHeat || 0) / 4)} 秒后自动出战）</div>
+          <div class="muted" style="font-size:0.75rem;text-align:right">炼化速率 ×${Engine.HEAT_CULT_MULT || 2.2}（约 ${Math.ceil((p.battleHeat || 0) / 4)} 秒后自动出战）</div>
         ` : ''}
       </div>
 
@@ -397,7 +397,7 @@
       </div>
 
       ${p.age >= c.maxLifespan * 0.85 ? `
-        <div class="muted" style="color:var(--crimson);font-size:11.5px;border:1px solid var(--crimson);background:var(--crimson-soft);padding:5px 8px;border-radius:6px">
+        <div class="muted" style="color:var(--crimson);font-size:0.821rem;border:1px solid var(--crimson);background:var(--crimson-soft);padding:5px 8px;border-radius:6px">
           ${p.age >= c.maxLifespan ? '⚠ 大限将至！请尽快突破大境界以续寿元。' : '⚠ 寿元已逾八成半，建议早日突破大境界增寿。'}
         </div>
       ` : ''}
@@ -417,7 +417,7 @@
           ${p.breakPity > 0 ? `<div class="muted">道心印记：已附加 +${p.breakPity * 10}% 成功率</div>` : ''}
           ${(p.seclusionBonus || 0) >= 0.01 ? `<div class="muted" style="color:var(--jade)">闭关感悟：已附加 +${Math.round(p.seclusionBonus * 100)}% 成功率</div>` : ''}
           ${breakGateZone ? `
-            <div class="mini-line" style="align-items:center;gap:6px;padding:4px 6px;border:1px solid var(--border-accent);border-radius:6px;background:var(--accent-soft);font-size:11px">
+            <div class="mini-line" style="align-items:center;gap:6px;padding:4px 6px;border:1px solid var(--border-accent);border-radius:6px;background:var(--accent-soft);font-size:0.786rem">
               <span style="color:var(--accent)">破境前置：击败【${esc(breakGateZone.name)}】镇守</span>
               <button class="btn btn-sm btn-primary" data-action="challenge-guardian" data-zone="${breakGateZone.id}" ${p.realmIndex < breakGateZone.reqRealm ? 'disabled' : ''} style="flex-shrink:0">叩关</button>
             </div>
@@ -425,7 +425,7 @@
           <button class="btn ${canBreak ? 'btn-primary' : ''}" data-action="breakthrough" ${canBreak ? '' : 'disabled'}>
             ${breakGateZone ? `需先叩关【${esc(breakGateZone.name)}】` : canBreak ? `突破至【${esc(Data.getRealm(p.realmIndex + 1).name)}】` : '修为未满'}
           </button>
-          <label class="inline-check" style="font-size:11px;margin-top:2px">
+          <label class="inline-check" style="font-size:0.786rem;margin-top:2px">
             <input type="checkbox" data-action="toggle-auto-break" ${state.settings.autoBreakMinor ? 'checked' : ''} />
             自动突破小境界（大境界仍保留手动）
           </label>
@@ -476,7 +476,7 @@
             ${activeKeystones.map((k) => `<span class="tag gold" title="${esc(k.desc)}">${esc(k.name.replace('【基石】', ''))}</span>`).join('')}
             ${activeUniques.map((u) => `<span class="tag" style="color:var(--rarity-relic);border-color:var(--rarity-relic)" title="${esc(u.desc)}">★${esc(u.name)}</span>`).join('')}
           </div>
-        ` : '<div class="muted" style="font-size:11px">尚未激活基石天赋或奇遇异宝。</div>'}
+        ` : '<div class="muted" style="font-size:0.786rem">尚未激活基石天赋或奇遇异宝。</div>'}
       </div>
 
       ${(() => {
@@ -489,14 +489,14 @@
           <div class="mini-section">
             <div class="mini-line" style="align-items:center">
               <span class="mini-title">历练道痕 & 灵佑</span>
-              <span class="muted" style="font-size:10.5px">${boons.length}/${Data.MAX_EXPLORE_BOONS || 8} 道痕 · 仅事件</span>
+              <span class="muted" style="font-size:0.75rem">${boons.length}/${Data.MAX_EXPLORE_BOONS || 8} 道痕 · 仅事件</span>
             </div>
             ${boons.length || buffs.length ? `
               <div class="synergy-row" style="margin-top:2px">
                 ${boons.map((b) => `<button type="button" class="tag boon-chip" style="color:${b.color};border-color:${b.color}" data-action="show-tip" data-tip="【道痕·${esc(b.name)}】${esc(b.desc)}" title="【道痕·${esc(b.name)}】${esc(b.desc)}">◈${esc(b.name)}</button>`).join('')}
                 ${buffs.map((x) => `<button type="button" class="tag boon-chip is-buff" style="color:${x.def.color};border-color:${x.def.color}" data-action="show-tip" data-tip="【灵佑·${esc(x.def.name)}（余${x.charges}场）】${esc(x.def.desc)}" title="【灵佑·${esc(x.def.name)}（余${x.charges}场）】${esc(x.def.desc)}">✦${esc(x.def.name)}·${x.charges}</button>`).join('')}
               </div>
-            ` : '<div class="muted" style="font-size:11px">暂无道痕与灵佑（所有特殊被动与 Buff 仅能通过历练事件触发）。</div>'}
+            ` : '<div class="muted" style="font-size:0.786rem">暂无道痕与灵佑（所有特殊被动与 Buff 仅能通过历练事件触发）。</div>'}
           </div>
         `;
       })()}
@@ -672,7 +672,7 @@
           <div class="stage-kicker">${isDone ? '远行圆满 · 本程结算' : '本幕结语 · 选择继续或收队'}</div>
           ${ls.title ? `<h3 class="stage-title">${esc(ls.title)}</h3>` : ''}
           ${ls.log ? `<p class="stage-text">${esc(ls.log)}</p>` : ''}
-          ${ls.battleSummary ? `<div class="muted" style="font-size:12px;margin-bottom:6px;color:${ls.battleWin ? 'var(--jade)' : 'var(--crimson)'}">${ls.battleWin ? '⚔ 胜出：' : '⚔ 受挫：'}${esc(ls.battleSummary)}</div>` : ''}
+          ${ls.battleSummary ? `<div class="muted" style="font-size:0.857rem;margin-bottom:6px;color:${ls.battleWin ? 'var(--jade)' : 'var(--crimson)'}">${ls.battleWin ? '⚔ 胜出：' : '⚔ 受挫：'}${esc(ls.battleSummary)}</div>` : ''}
           ${Array.isArray(ls.extras) && ls.extras.length ? `
             <div class="synergy-row" style="margin-bottom:8px">
               ${ls.extras.map((t) => `<span class="tag ${/道痕|灵佑/.test(t) ? 'gold' : 'jade'}">${esc(t)}</span>`).join('')}
@@ -714,7 +714,7 @@
             <span class="stage-kicker">先天命格 · 本世三选一</span>
             <button class="btn-link" data-action="reroll-fate">${rerollLabel}</button>
           </div>
-          <p class="stage-text" style="font-size:12.5px">踏入仙途之初，天道降下三缕命格（择定后伴随本世，轮回重修可重新抽取）：</p>
+          <p class="stage-text" style="font-size:0.893rem">踏入仙途之初，天道降下三缕命格（择定后伴随本世，轮回重修可重新抽取）：</p>
           <div class="choice-list">
             ${state.fate.choices.map((fid) => {
               const f = Data.getFate(fid);
@@ -790,7 +790,7 @@
             <span class="stage-kicker">${esc(br.title)} · ${br.win ? '胜出' : '惜败'}</span>
             <button class="btn-link" data-action="dismiss-report">收起</button>
           </div>
-          <div style="font-size:13px">${esc(br.summary)}</div>
+          <div style="font-size:0.929rem">${esc(br.summary)}</div>
           ${dpsHtml}
           ${!br.win && Engine.diagnoseDefeat ? (() => {
             const tips = Engine.diagnoseDefeat(state, br.traits);
@@ -901,19 +901,19 @@
       <div class="card ${idle.enabled ? 'active' : ''}">
         <div class="card-head">
           <div>
-            <div class="card-title">${idle.enabled ? '全自动托管 · 运行中' : '全自动托管 · 已暂停'}${(state.tribulation || 0) > 0 ? ` <span class="tag" style="color:var(--crimson);border-color:var(--crimson);font-size:10px">天劫 ${state.tribulation} 阶</span>` : ''}</div>
+            <div class="card-title">${idle.enabled ? '全自动托管 · 运行中' : '全自动托管 · 已暂停'}${(state.tribulation || 0) > 0 ? ` <span class="tag" style="color:var(--crimson);border-color:var(--crimson);font-size:0.714rem">天劫 ${state.tribulation} 阶</span>` : ''}</div>
             <div class="muted" style="color:${phaseColor};font-weight:600">当前阶段：${phaseLabel}</div>
           </div>
           <button class="btn ${idle.enabled ? '' : 'btn-jade'}" data-action="toggle-idle">
             ${idle.enabled ? '关闭托管' : '开启托管'}
           </button>
         </div>
-        <div class="muted" style="font-size:11px">
+        <div class="muted" style="font-size:0.786rem">
           自动循环：<strong>打怪刷装攒心火</strong>（清怪越快间隔越短）→ 残血自动调息 → 心火满 <strong>${trig}</strong> 自动<strong>闭关炼化</strong>（修为 ×${hMult} + 悟道 + 破境感悟）→ 炼完继续出战。关闭托管后可外出探险/刷秘境。
         </div>
         ${isRetreated ? `
           <div class="card-head" style="margin-top:4px;padding:6px 8px;border:1px solid var(--crimson);border-radius:6px;background:var(--crimson-soft)">
-            <span style="font-size:11.5px;color:var(--crimson)">⚠ 连续战败 3 次，已退入安全静修（仅 ${Math.round((Engine.SAFE_CULT_MULT || 0.25) * 100)}% 兜底修为）。强化 Build 或切区后会自动出战。</span>
+            <span style="font-size:0.821rem;color:var(--crimson)">⚠ 连续战败 3 次，已退入安全静修（仅 ${Math.round((Engine.SAFE_CULT_MULT || 0.25) * 100)}% 兜底修为）。强化 Build 或切区后会自动出战。</span>
             <button class="btn btn-sm btn-primary" data-action="retry-hunt" style="flex-shrink:0">重新出战</button>
           </div>
         ` : ''}
@@ -921,16 +921,16 @@
 
       <div class="mini-line" style="align-items:center">
         <span class="muted">自动历战残血调息阈值</span>
-        <select class="slot-select" style="width:auto;padding:2px 8px;font-size:12px" data-action="set-rest-pct">
+        <select class="slot-select" style="width:auto;padding:2px 8px;font-size:0.857rem" data-action="set-rest-pct">
           ${[0.2, 0.3, 0.4, 0.5, 0.6].map((v) => `<option value="${v}" ${Math.abs((idle.autoRestPct || 0.3) - v) < 0.01 ? 'selected' : ''}>低于 ${Math.round(v * 100)}% 调息</option>`).join('')}
         </select>
       </div>
       <div class="mini-line" style="align-items:center;margin-top:-2px">
-        <label class="inline-check" style="font-size:11.5px" title="默认开启：当前区域收益开始下降（<100%）时自动切往下一级（未开荒将静默尝试叩关）；连败3次自动退回上一已开荒区；手动切回前一级时自动关闭，直到重新勾选。">
+        <label class="inline-check" style="font-size:0.821rem" title="默认开启：当前区域收益开始下降（<100%）时自动切往下一级（未开荒将静默尝试叩关）；连败3次自动退回上一已开荒区；手动切回前一级时自动关闭，直到重新勾选。">
           <input type="checkbox" data-action="toggle-auto-zone" ${state.settings.autoSwitchZone !== false ? 'checked' : ''} />
           收益开始下降时自动切换下一级区域
         </label>
-        ${state.settings.autoSwitchZone === false ? '<span class="tag" style="font-size:10px;color:var(--accent);border-color:var(--border-accent)">已手动锁定</span>' : '<span class="muted" style="font-size:10.5px">含自动叩关</span>'}
+        ${state.settings.autoSwitchZone === false ? '<span class="tag" style="font-size:0.714rem;color:var(--accent);border-color:var(--border-accent)">已手动锁定</span>' : '<span class="muted" style="font-size:0.75rem">含自动叩关</span>'}
       </div>
 
       <div class="card">
@@ -953,7 +953,7 @@
           <div class="bar-track"><div class="bar-fill bar-jade" style="width:${(secPct / 15) * 100}%"></div></div>
         </div>
         <div style="margin-top:6px">
-          <div class="muted" style="font-size:11px;margin-bottom:3px">闭关主悟功法（该功法升级悟道消耗 -15%）</div>
+          <div class="muted" style="font-size:0.786rem;margin-bottom:3px">闭关主悟功法（该功法升级悟道消耗 -15%）</div>
           <select class="slot-select" data-action="set-focus-skill">
             <option value="">— 随意吐纳（无指定） —</option>
             ${upgradableSkills.map((sk) => `
@@ -967,7 +967,7 @@
       ${(Data.WORLDVIEW ? Data.WORLDVIEW.domains : []).map((dom) => {
         const dz = Data.ZONES.filter((z) => z.domainId === dom.id);
         return `
-          <div class="muted" style="font-size:11.5px;margin-top:4px;color:var(--accent);font-weight:600">
+          <div class="muted" style="font-size:0.821rem;margin-top:4px;color:var(--accent);font-weight:600">
             ◈ ${esc(dom.name)}（${esc(dom.realm)}）
           </div>
           ${dz.map((z) => {
@@ -981,7 +981,7 @@
               <div class="card ${active ? 'active' : ''}" style="${locked ? 'opacity:0.72' : ''}">
                 ${!locked ? zoneImgTag(z, 'zone-thumb') : ''}
                 <div class="card-head">
-                  <span class="card-title">${esc(z.name)} <span class="muted" style="font-weight:400;font-size:11px">${esc(z.realmTag || '')}</span>${!locked && cleared && z.id !== 'zone_qingyun' ? ' <span class="tag jade" style="font-size:10px">已开荒</span>' : ''}</span>
+                  <span class="card-title">${esc(z.name)} <span class="muted" style="font-weight:400;font-size:0.786rem">${esc(z.realmTag || '')}</span>${!locked && cleared && z.id !== 'zone_qingyun' ? ' <span class="tag jade" style="font-size:0.714rem">已开荒</span>' : ''}</span>
                   <span class="tag ${zEff < 1 ? '' : active ? 'gold' : ''}" ${zEff < 1 ? 'style="color:var(--crimson);border-color:var(--crimson)"' : ''}>${zEff < 1 ? `收益 ${Math.round(zEff * 100)}%` : esc(zoneBonusText(z))}</span>
                 </div>
                 ${!locked ? `<p class="card-desc">${esc(z.desc)}</p><div class="muted">常见敌手：${esc(enemyNames)}${zEff < 1 ? ' · <span style="color:var(--crimson)">境界过高（手动奇遇不受衰减）</span>' : ''}</div>` : ''}
@@ -991,7 +991,7 @@
                   const rareNames = (zl.rareDrops || []).slice(0, 4).map((r) => Data.ITEMS[r.id] && Data.ITEMS[r.id].name).filter(Boolean).join('、');
                   return `<div class="zone-loot-box"><span><strong>装备产出：</strong>${esc(zl.specialty)}</span><span><strong>词条倾向：</strong>${esc(zl.affixLabel)}（约 ${Math.round((zl.equipChance || 0.35) * 100)}% 掉装）</span>${rareNames ? `<span><strong>低概率惊喜：</strong>${esc(rareNames)}</span>` : ''}</div>`;
                 })() : ''}
-                ${guard ? `<div class="muted" style="font-size:11px;color:var(--accent)">镇守试炼：${esc(guard.name)}（血 ${Utils.formatNum(guard.hp)} · 攻 ${guard.atk} · 防 ${guard.def}，失败不扣血）${renderTraitTags(guard.traits)}</div>` : ''}
+                ${guard ? `<div class="muted" style="font-size:0.786rem;color:var(--accent)">镇守试炼：${esc(guard.name)}（血 ${Utils.formatNum(guard.hp)} · 攻 ${guard.atk} · 防 ${guard.def}，失败不扣血）${renderTraitTags(guard.traits)}</div>` : ''}
                 <div class="card-head" style="margin-top:2px">
                   <span class="muted">${locked ? `需【${esc(Data.getRealm(z.reqRealm).name)}】解锁` : !cleared ? '击败镇守后解锁此地挂机' : `探险耗精力 ${z.energyCost}`}</span>
                   ${active
@@ -1028,7 +1028,7 @@
           <div class="card-head">
             <div>
               <div class="card-title">异界图谱 · 刷宝偏好（跨轮回保留）</div>
-              <div class="muted" style="font-size:11px">首通镇妖塔 10–100 层妖王（10点）与 5 座词缀秘境（5点）共可获 ${Data.ATLAS_MAX_POINTS} 点。</div>
+              <div class="muted" style="font-size:0.786rem">首通镇妖塔 10–100 层妖王（10点）与 5 座词缀秘境（5点）共可获 ${Data.ATLAS_MAX_POINTS} 点。</div>
             </div>
             <div class="btn-row">
               <span class="tag gold">余 ${at.points} / ${at.earned}</span>
@@ -1042,10 +1042,10 @@
           return `
             <div class="card ${on ? 'active' : ''}">
               <div class="card-head">
-                <span class="card-title xi-row">${Icons.badge(n.cat === '洞府' ? 'garden' : n.cat === '战斗' ? 'sword' : n.cat === '秘境' ? 'tower' : 'atlas', { size: 'sm', color: on ? '#d4af6a' : '#9aa3b0' })}${esc(n.name)} <span class="tag">${esc(n.cat)}</span> <span class="muted" style="font-size:11px">耗 ${n.cost} 点</span></span>
+                <span class="card-title xi-row">${Icons.badge(n.cat === '洞府' ? 'garden' : n.cat === '战斗' ? 'sword' : n.cat === '秘境' ? 'tower' : 'atlas', { size: 'sm', color: on ? '#d4af6a' : '#9aa3b0' })}${esc(n.name)} <span class="tag">${esc(n.cat)}</span> <span class="muted" style="font-size:0.786rem">耗 ${n.cost} 点</span></span>
                 <button class="btn btn-sm ${on ? '' : can ? 'btn-primary' : ''}" data-action="unlock-atlas" data-node="${n.id}" ${on || !can ? 'disabled' : ''}>${on ? '已激活' : '激活'}</button>
               </div>
-              <div class="muted" style="font-size:11.5px">${esc(n.desc)}</div>
+              <div class="muted" style="font-size:0.821rem">${esc(n.desc)}</div>
             </div>
           `;
         }).join('')}
@@ -1053,11 +1053,11 @@
         <div class="card ${tribLv > 0 ? 'active' : ''}">
           <div class="mini-line" style="align-items:center">
             <span>当前天劫阶数</span>
-            <select class="slot-select" style="width:auto;padding:2px 8px;font-size:12px" data-action="set-tribulation" ${tribUnlocked ? '' : 'disabled'}>
+            <select class="slot-select" style="width:auto;padding:2px 8px;font-size:0.857rem" data-action="set-tribulation" ${tribUnlocked ? '' : 'disabled'}>
               ${[0, 1, 2, 3, 4, 5].map((lv) => `<option value="${lv}" ${tribLv === lv ? 'selected' : ''}>${lv === 0 ? '0 阶（常规）' : `天劫 ${lv} 阶`}</option>`).join('')}
             </select>
           </div>
-          <div class="muted" style="font-size:11px;margin-top:4px">
+          <div class="muted" style="font-size:0.786rem;margin-top:4px">
             ${tribUnlocked
               ? (tribLv > 0 ? `敌血 ×${tb.enemyHpMult.toFixed(2)} · 敌攻 ×${tb.enemyAtkMult.toFixed(2)} ｜ 掉宝 +${Math.round(tb.dropBonus * 100)}% · 灵石 +${Math.round(tb.stoneBonus * 100)}% · 修为 ×${tb.expMult.toFixed(1)} · 额外造化玉掉率 +${(tb.divineChance * 100).toFixed(1)}%` : '提升怪物强度以换取大幅掉宝、灵石、修为与造化玉额外掉率。')
               : '需达到【化神初期】或完成 1 次飞升轮回后解锁。'}
@@ -1175,7 +1175,7 @@
 
       <div class="section-label">
         <span class="xi-row">${Icons.svg('compass', 13, '', 'var(--jade)')}秘境副本（可附加词缀）</span>
-        <select class="slot-select" style="width:auto;padding:2px 6px;font-size:11px" data-action="set-dungeon-mods">
+        <select class="slot-select" style="width:auto;padding:2px 6px;font-size:0.786rem" data-action="set-dungeon-mods">
           ${[
             [0, '0词缀 · 常规'],
             [1, '1词缀 · 奖励+35%'],
@@ -1232,7 +1232,7 @@
     if (sub === 'flask') {
       const fl = state.flasks || { unlocked: ['flask_heal'], equipped: ['flask_heal', null], charges: { flask_heal: 100 } };
       return subBar + `
-        <div class="muted" style="font-size:11px">随身灵葫芦（2 槽）：击杀怪物自动充能，战斗中满足条件自动触发（切磋/叩关/试炼/镇妖塔满充能且不消耗）。</div>
+        <div class="muted" style="font-size:0.786rem">随身灵葫芦（2 槽）：击杀怪物自动充能，战斗中满足条件自动触发（切磋/叩关/试炼/镇妖塔满充能且不消耗）。</div>
         <div class="equip-grid">
           ${[0, 1].map((si) => {
             const fid = fl.equipped[si];
@@ -1242,10 +1242,10 @@
               <div class="equip-slot ${fObj ? 'filled' : ''}">
                 <div class="mini-line"><span class="slot-name xi-row">${Icons.svg('gourd', 12)}灵葫芦槽 ${si + 1}</span>${fObj ? `<button class="btn-link" data-action="equip-flask" data-slot="${si}" data-flask="">卸下</button>` : ''}</div>
                 ${fObj ? `
-                  <div class="xi-row" style="font-weight:600;color:${fObj.color}">${Icons.badge(Icons.getFlaskIconName(fObj), { color: fObj.color, size: 'md' })}${esc(fObj.name)} <span class="muted" style="font-size:10.5px">(${esc(fObj.trigger)})</span></div>
-                  <div class="muted" style="font-size:11px">${esc(fObj.desc)}</div>
+                  <div class="xi-row" style="font-weight:600;color:${fObj.color}">${Icons.badge(Icons.getFlaskIconName(fObj), { color: fObj.color, size: 'md' })}${esc(fObj.name)} <span class="muted" style="font-size:0.75rem">(${esc(fObj.trigger)})</span></div>
+                  <div class="muted" style="font-size:0.786rem">${esc(fObj.desc)}</div>
                   <div class="bar-group" style="margin-top:4px">
-                    <div class="bar-meta"><span style="font-size:10px">充能（耗 ${fObj.cost}）</span><span style="font-size:10px">${ch}/100</span></div>
+                    <div class="bar-meta"><span style="font-size:0.714rem">充能（耗 ${fObj.cost}）</span><span style="font-size:0.714rem">${ch}/100</span></div>
                     <div class="bar-track"><div class="bar-fill bar-jade" style="width:${ch}%;background:${fObj.color}"></div></div>
                   </div>
                 ` : '<span class="muted">空</span>'}
@@ -1267,7 +1267,7 @@
                     : `<button class="btn btn-sm btn-primary" data-action="buy-flask" data-flask="${fObj.id}" ${state.player.stones < fObj.price ? 'disabled' : ''}>购买(${fObj.price})</button>`}
                 </div>
               </div>
-              <div class="muted" style="font-size:11px">${esc(fObj.desc)}（每次触发耗 ${fObj.cost} 充能）</div>
+              <div class="muted" style="font-size:0.786rem">${esc(fObj.desc)}（每次触发耗 ${fObj.cost} 充能）</div>
             </div>
           `;
         }).join('')}
@@ -1282,7 +1282,7 @@
           <div class="card-head">
             <div>
               <div class="card-title">本命道统 · 升华（6 选 1）</div>
-              <div class="muted" style="font-size:11px">筑基后择定道统；通过 4 阶问心试炼各获 1 点升华点（共 4 点，每条 6 选 4）。</div>
+              <div class="muted" style="font-size:0.786rem">筑基后择定道统；通过 4 阶问心试炼各获 1 点升华点（共 4 点，每条 6 选 4）。</div>
             </div>
             <span class="tag gold">余 ${ascAvail} / ${(asc.trialsCleared || []).length}</span>
           </div>
@@ -1295,7 +1295,7 @@
             return `
               <div class="card ${done ? 'active' : ''}">
                 <div class="card-head">
-                  <span class="card-title" style="font-size:12px">${esc(t.name)}</span>
+                  <span class="card-title" style="font-size:0.857rem">${esc(t.name)}</span>
                   <button class="btn btn-sm ${done ? '' : ok ? 'btn-primary' : ''}" data-action="challenge-asc-trial" data-idx="${t.idx}" ${done || !ok ? 'disabled' : ''}>${done ? '已通过' : ok ? '挑战' : `需${Data.getRealm(t.reqRealm).majorName}`}</button>
                 </div>
                 <div style="margin-top:2px">${renderTraitTags(t.traits)}</div>
@@ -1310,7 +1310,7 @@
               <button class="btn btn-sm" data-action="reset-asc" ${(asc.unlocked || []).length && state.player.stones >= 120 ? '' : 'disabled'}>洗点(120)</button>
             </div>
           </div>
-          <div class="muted" style="font-size:11px">${esc(curAsc.desc)}</div>
+          <div class="muted" style="font-size:0.786rem">${esc(curAsc.desc)}</div>
           ${curAsc.nodes.map((n) => {
             const on = (asc.unlocked || []).includes(n.id);
             const can = !on && ascAvail > 0;
@@ -1320,7 +1320,7 @@
                   <span class="card-title xi-row" style="color:${curAsc.color}">${Icons.svg(Icons.getAscendancyIconName(curAsc.id), 14, '', curAsc.color)}${esc(n.name)}</span>
                   <button class="btn btn-sm ${on ? '' : can ? 'btn-primary' : ''}" data-action="unlock-asc-node" data-node="${n.id}" ${on || !can ? 'disabled' : ''}>${on ? '已觉醒' : '觉醒(1点)'}</button>
                 </div>
-                <div class="muted" style="font-size:11.5px">${esc(n.desc)}</div>
+                <div class="muted" style="font-size:0.821rem">${esc(n.desc)}</div>
               </div>
             `;
           }).join('')}
@@ -1333,7 +1333,7 @@
                 <span class="card-title xi-row" style="color:${a.color}">${Icons.badge(Icons.getAscendancyIconName(a.id), { color: a.color, size: 'sm' })}${esc(a.name)}</span>
                 <button class="btn btn-sm btn-primary" data-action="choose-asc" data-asc="${a.id}" ${canChoose && (!curAsc || state.player.stones >= 180) ? '' : 'disabled'}>${curAsc ? '改换(180)' : '择定'}</button>
               </div>
-              <div class="muted" style="font-size:11px">${esc(a.desc)}</div>
+              <div class="muted" style="font-size:0.786rem">${esc(a.desc)}</div>
             </div>
           `).join('')}
         </div>
@@ -1384,15 +1384,15 @@
           return `
             <span class="tag" title="${esc(tip)}" style="display:inline-flex;align-items:center;gap:4px;padding:2px 6px">
               <span>方案${i + 1}</span>
-              <button class="btn-link" style="font-size:11px;color:var(--jade)" data-action="save-preset" data-idx="${i}" title="保存当前技能与符文配置">存</button>
-              <button class="btn-link" style="font-size:11px;color:${saved ? 'var(--accent)' : 'var(--text-muted)'}" data-action="load-preset" data-idx="${i}" title="${esc(tip)}" ${saved ? '' : 'disabled'}>用</button>
+              <button class="btn-link" style="font-size:0.786rem;color:var(--jade)" data-action="save-preset" data-idx="${i}" title="保存当前技能与符文配置">存</button>
+              <button class="btn-link" style="font-size:0.786rem;color:${saved ? 'var(--accent)' : 'var(--text-muted)'}" data-action="load-preset" data-idx="${i}" title="${esc(tip)}" ${saved ? '' : 'disabled'}>用</button>
             </span>
           `;
         }).join('')}
       </div>
 
       <div class="section-label">主动技能与辅助符文连携（按顺序释放）</div>
-      <div class="muted" style="font-size:11px">每个主动技能可链接 2 枚【辅助符文】自由改变形态（如多重施法 + 淬毒附魔）。</div>
+      <div class="muted" style="font-size:0.786rem">每个主动技能可链接 2 枚【辅助符文】自由改变形态（如多重施法 + 淬毒附魔）。</div>
       ${[0, 1, 2].map((idx) => {
         const curId = state.skills.activeSlots[idx] || '';
         const compiled = Engine.compileSkillSlot(state, idx);
@@ -1421,7 +1421,7 @@
           <div class="card">
             <div class="mini-line" style="align-items:center">
               <span class="muted">技能槽 ${idx + 1}</span>
-              <select class="slot-select" style="width:auto;padding:1px 6px;font-size:10.5px" data-action="set-skill-cond" data-slot="${idx}" title="设置该技能的自动释放条件">
+              <select class="slot-select" style="width:auto;padding:1px 6px;font-size:0.75rem" data-action="set-skill-cond" data-slot="${idx}" title="设置该技能的自动释放条件">
                 ${(Data.SKILL_CONDITIONS || []).map((sc) => `<option value="${sc.id}" ${(skillConds[idx] || 'always') === sc.id ? 'selected' : ''}>${esc(sc.name)}</option>`).join('')}
               </select>
               <span>${curSk ? tagChips(curSk.tags) : ''}</span>
@@ -1439,14 +1439,14 @@
                 }).join('')}
               </select>
             </div>
-            ${curSk ? `<div style="font-size:11px;color:var(--accent)">实际效果：${esc(previewStr)}</div>` : ''}
-            ${curSk ? `<div class="muted" style="font-size:11px">${esc(curSk.desc)}</div>` : ''}
+            ${curSk ? `<div style="font-size:0.786rem;color:var(--accent)">实际效果：${esc(previewStr)}</div>` : ''}
+            ${curSk ? `<div class="muted" style="font-size:0.786rem">${esc(curSk.desc)}</div>` : ''}
             ${curSk ? `
               <div class="support-row">
                 ${[0, 1].map((j) => {
                   const sId = pair[j] || '';
                   return `
-                    <select class="slot-select" style="font-size:11px;padding:3px 6px" data-action="set-support-slot" data-slot="${idx}" data-sub="${j}">
+                    <select class="slot-select" style="font-size:0.786rem;padding:3px 6px" data-action="set-support-slot" data-slot="${idx}" data-sub="${j}">
                       <option value="">+ 辅助符文 ${j + 1}</option>
                       ${unlockedSups.map((uid) => {
                         const sup = Data.SUPPORTS[uid];
@@ -1458,7 +1458,7 @@
               </div>
               ${pair.filter(Boolean).map((sid) => {
                 const sup = Data.SUPPORTS[sid];
-                return sup ? `<div class="muted xi-row" style="font-size:10.5px;padding-left:6px;color:var(--blue)">${Icons.svg('rune', 11)}<span>${esc(sup.name)}：${esc(sup.desc)}</span></div>` : '';
+                return sup ? `<div class="muted xi-row" style="font-size:0.75rem;padding-left:6px;color:var(--blue)">${Icons.svg('rune', 11)}<span>${esc(sup.name)}：${esc(sup.desc)}</span></div>` : '';
               }).join('')}
             ` : ''}
           </div>
@@ -1486,7 +1486,7 @@
             </div>
             <p class="card-desc">${esc(sk.desc)}</p>
             <div class="muted">当前加成：${formatBonus(sk.bonusPerLevel, lv)}</div>
-            ${actSk ? `<div class="muted" style="font-size:11px">附带主动技：【${esc(actSk.name)}】${esc(actSk.desc)}</div>` : ''}
+            ${actSk ? `<div class="muted" style="font-size:0.786rem">附带主动技：【${esc(actSk.name)}】${esc(actSk.desc)}</div>` : ''}
             <div class="btn-row" style="margin-top:2px">
               <button class="btn btn-sm ${isEq ? '' : 'btn-primary'}" data-action="equip-skill" data-skill="${id}" ${isEq ? 'disabled' : ''}>
                 ${isEq ? '运转中' : '改运此法'}
@@ -1529,17 +1529,17 @@
       return subBar + `
         <div class="card active">
           <div class="card-title">器炉融合（Recombinator 轻量版）</div>
-          <div class="muted" style="font-size:11px">将两件<strong>未佩戴、未锁定、同部位</strong>的非异宝装备融合：保留<strong>主胚 A</strong> 的基底与品质，消耗<strong>副胚 B</strong>。两件装备各自<strong>点击锁定的 1 条词条</strong>将优先共同继承！</div>
+          <div class="muted" style="font-size:0.786rem">将两件<strong>未佩戴、未锁定、同部位</strong>的非异宝装备融合：保留<strong>主胚 A</strong> 的基底与品质，消耗<strong>副胚 B</strong>。两件装备各自<strong>点击锁定的 1 条词条</strong>将优先共同继承！</div>
         </div>
         ${pool.length < 2 ? '<div class="empty-state">需至少 2 件未佩戴、未锁定的备用装备方可融合。</div>' : `
           <div class="card">
-            <div class="muted" style="font-size:11px">主胚 A（保留基底与品质）</div>
+            <div class="muted" style="font-size:0.786rem">主胚 A（保留基底与品质）</div>
             <select class="slot-select" data-action="set-fuse-a">
               ${pool.map((g) => `<option value="${g.uid}" ${g.uid === selA ? 'selected' : ''}>${esc(labelG(g))}</option>`).join('')}
             </select>
             ${gA ? renderAffixTags(gA) : ''}
-            <div class="muted" style="font-size:11px;margin-top:6px">副胚 B（必须同部位，融合后销毁）</div>
-            ${poolB.length === 0 ? '<div class="muted" style="font-size:11px">暂无与主胚同部位的副胚。</div>' : `
+            <div class="muted" style="font-size:0.786rem;margin-top:6px">副胚 B（必须同部位，融合后销毁）</div>
+            ${poolB.length === 0 ? '<div class="muted" style="font-size:0.786rem">暂无与主胚同部位的副胚。</div>' : `
               <select class="slot-select" data-action="set-fuse-b">
                 ${poolB.map((g) => `<option value="${g.uid}" ${g.uid === selB ? 'selected' : ''}>${esc(labelG(g))}</option>`).join('')}
               </select>
@@ -1603,8 +1603,8 @@
                   <button class="btn btn-sm btn-ghost" data-action="brew-pill-batch" data-recipe="${rec.id}" data-qty="all" ${okStone && okMats ? '' : 'disabled'}>全部</button>
                 </div>
               </div>
-              <div class="muted" style="font-size:11px">材料：${esc(matStr)} + ${rec.stones} 灵石</div>
-              <div class="muted" style="font-size:11px">${esc(out.desc)}</div>
+              <div class="muted" style="font-size:0.786rem">材料：${esc(matStr)} + ${rec.stones} 灵石</div>
+              <div class="muted" style="font-size:0.786rem">${esc(out.desc)}</div>
             </div>
           `;
         }).join('')}
@@ -1628,7 +1628,7 @@
 
     const divineCount = Engine.getItemCount(state, 'mat_divine_jade');
     return subBar + `
-      <div class="muted" style="font-size:11px">点击词条可【锁1条】防重铸；【祝福】消耗造化玉（现有 <strong style="color:var(--blue)">${divineCount}</strong>）保留词条种类并重随数值与T阶。</div>
+      <div class="muted" style="font-size:0.786rem">点击词条可【锁1条】防重铸；【祝福】消耗造化玉（现有 <strong style="color:var(--blue)">${divineCount}</strong>）保留词条种类并重随数值与T阶。</div>
       <div class="section-label">
         <span>已佩戴装备</span>
         ${disc > 0 ? `<span class="tag jade">铁山重铸 -${Math.round(disc * 100)}%</span>` : ''}
@@ -1657,11 +1657,11 @@
             <div class="equip-slot ${gear ? 'filled' : ''} ${uq ? 'relic-card' : ''}">
               <div class="mini-line">
                 <span class="slot-name xi-row">${Icons.slotIcon(slot, 12)}${EQUIP_SLOTS[slot]}${sc ? ` · 前${sc.pre}/${sc.maxPre} 后${sc.suf}/${sc.maxSuf}` : ''}</span>
-                ${gear ? `<span class="muted" style="font-size:11px">评 ${Engine.getGearScore(gear)}</span>` : ''}
+                ${gear ? `<span class="muted" style="font-size:0.786rem">评 ${Engine.getGearScore(gear)}</span>` : ''}
               </div>
               ${gear && tpl ? `
-                <div class="xi-row" style="font-weight:600;font-size:12px">${Icons.itemBadge(tpl, gear.rarity, 'md')}<span style="min-width:0">${state.heirloomUid === gear.uid ? '<span class="tag gold" style="font-size:10px">本命</span> ' : ''}${raritySpan(Engine.getGearDisplayName(gear), gear.rarity)}${gear.isHeirloom ? ` <span class="muted" style="font-size:10px">(解封${Math.round(Engine.getHeirloomScale(gear, state.player.realmIndex) * 100)}%)</span>` : ''}</span></div>
-                <div class="muted" style="font-size:11px">${(() => { const gs = Data.getItemGearSet && Data.getItemGearSet(gear.templateId); return gs ? `<span style="color:${gs.color}">[${esc(gs.name.replace('套', ''))}]</span> · ` : ''; })()}${formatBonus(tpl.stats, 1)}</div>
+                <div class="xi-row" style="font-weight:600;font-size:0.857rem">${Icons.itemBadge(tpl, gear.rarity, 'md')}<span style="min-width:0">${state.heirloomUid === gear.uid ? '<span class="tag gold" style="font-size:0.714rem">本命</span> ' : ''}${raritySpan(Engine.getGearDisplayName(gear), gear.rarity)}${gear.isHeirloom ? ` <span class="muted" style="font-size:0.714rem">(解封${Math.round(Engine.getHeirloomScale(gear, state.player.realmIndex) * 100)}%)</span>` : ''}</span></div>
+                <div class="muted" style="font-size:0.786rem">${(() => { const gs = Data.getItemGearSet && Data.getItemGearSet(gear.templateId); return gs ? `<span style="color:${gs.color}">[${esc(gs.name.replace('套', ''))}]</span> · ` : ''; })()}${formatBonus(tpl.stats, 1)}</div>
                 ${uq ? `<div class="unique-line">★${esc(uq.name)}：${esc(uq.desc)}</div>` : ''}
                 ${renderAffixTags(gear)}
                 <div class="btn-row" style="margin-top:4px;gap:4px">
@@ -1690,22 +1690,22 @@
       <div class="btn-row" style="align-items:center">
         <button class="chip ${bf === 'all' ? 'active' : ''}" data-action="bag-filter" data-slot="all">全部</button>
         ${Object.keys(EQUIP_SLOTS).map((s) => `<button class="chip ${bf === s ? 'active' : ''}" data-action="bag-filter" data-slot="${s}">${Icons.slotIcon(s, 11)} ${EQUIP_SLOTS[s]}</button>`).join('')}
-        <label class="inline-check" style="margin-left:auto;font-size:11px">
+        <label class="inline-check" style="margin-left:auto;font-size:0.786rem">
           <input type="checkbox" data-action="toggle-keep-t1" ${state.settings.keepT1OnSell !== false ? 'checked' : ''} />
           留T0/T1
         </label>
       </div>
-      <div class="btn-row" style="align-items:center;font-size:11px;flex-wrap:wrap">
+      <div class="btn-row" style="align-items:center;font-size:0.786rem;flex-wrap:wrap">
         <span class="muted">自动过滤：</span>
-        <label class="inline-check" style="font-size:11px">
+        <label class="inline-check" style="font-size:0.786rem">
           <input type="checkbox" data-action="toggle-auto-sell" data-rarity="common" ${state.settings.autoSellCommon ? 'checked' : ''} />
           卖凡品
         </label>
-        <label class="inline-check" style="font-size:11px">
+        <label class="inline-check" style="font-size:0.786rem">
           <input type="checkbox" data-action="toggle-auto-sell" data-rarity="spirit" ${state.settings.autoSellSpirit ? 'checked' : ''} />
           卖灵品
         </label>
-        <label class="inline-check" style="font-size:11px">
+        <label class="inline-check" style="font-size:0.786rem">
           <input type="checkbox" data-action="toggle-auto-sell" data-rarity="mystic" ${state.settings.autoSellMystic ? 'checked' : ''} />
           卖玄品
         </label>
@@ -1725,17 +1725,17 @@
         return `
           <div class="card ${uq ? 'relic-card' : ''}">
             <div class="card-head">
-              <span class="card-title xi-row">${Icons.itemBadge(tpl, gear.rarity, 'md')}<span style="min-width:0">${state.heirloomUid === gear.uid ? '<span class="tag gold" style="font-size:10px">本命</span> ' : ''}${gear.locked ? `${Icons.svg('lock', 12, 'xi-inline', 'var(--accent)')}` : ''}${raritySpan(Engine.getGearDisplayName(gear), gear.rarity)}${gear.isHeirloom ? ` <span class="muted" style="font-size:10px">(解封${Math.round(Engine.getHeirloomScale(gear, state.player.realmIndex) * 100)}%)</span>` : ''} ${uq ? '<span class="tag" style="color:var(--rarity-relic);border-color:var(--rarity-relic)">异宝</span>' : ''}</span></span>
-              <span><span class="muted" style="font-size:11px">评 ${score}</span> ${diffHtml}</span>
+              <span class="card-title xi-row">${Icons.itemBadge(tpl, gear.rarity, 'md')}<span style="min-width:0">${state.heirloomUid === gear.uid ? '<span class="tag gold" style="font-size:0.714rem">本命</span> ' : ''}${gear.locked ? `${Icons.svg('lock', 12, 'xi-inline', 'var(--accent)')}` : ''}${raritySpan(Engine.getGearDisplayName(gear), gear.rarity)}${gear.isHeirloom ? ` <span class="muted" style="font-size:0.714rem">(解封${Math.round(Engine.getHeirloomScale(gear, state.player.realmIndex) * 100)}%)</span>` : ''} ${uq ? '<span class="tag" style="color:var(--rarity-relic);border-color:var(--rarity-relic)">异宝</span>' : ''}</span></span>
+              <span><span class="muted" style="font-size:0.786rem">评 ${score}</span> ${diffHtml}</span>
             </div>
-            <div class="muted" style="font-size:11px">${EQUIP_SLOTS[tpl.slot]}${(() => { const gs = Data.getItemGearSet && Data.getItemGearSet(gear.templateId); return gs ? ` · <span style="color:${gs.color}">[${esc(gs.name.replace('套', ''))}]</span>` : ''; })()} · 前${sc.pre}/${sc.maxPre} 后${sc.suf}/${sc.maxSuf} · 基础：${formatBonus(tpl.stats, 1)}</div>
+            <div class="muted" style="font-size:0.786rem">${EQUIP_SLOTS[tpl.slot]}${(() => { const gs = Data.getItemGearSet && Data.getItemGearSet(gear.templateId); return gs ? ` · <span style="color:${gs.color}">[${esc(gs.name.replace('套', ''))}]</span>` : ''; })()} · 前${sc.pre}/${sc.maxPre} 后${sc.suf}/${sc.maxSuf} · 基础：${formatBonus(tpl.stats, 1)}</div>
             ${curGear ? (() => {
               const ns = Engine.getGearStats(gear);
               const os = Engine.getGearStats(curGear);
               const keys = Array.from(new Set([...Object.keys(ns), ...Object.keys(os)]));
               const diffs = keys.map((k) => [k, (ns[k] || 0) - (os[k] || 0)]).filter(([, v]) => Math.abs(v) > 0.0005).slice(0, 6);
               if (!diffs.length) return '';
-              return `<div style="font-size:10.5px;display:flex;flex-wrap:wrap;gap:6px">${diffs.map(([k, v]) => `<span class="${v > 0 ? 'diff-up' : 'diff-down'}">${esc(formatStatPair(k, v))}</span>`).join('')}</div>`;
+              return `<div style="font-size:0.75rem;display:flex;flex-wrap:wrap;gap:6px">${diffs.map(([k, v]) => `<span class="${v > 0 ? 'diff-up' : 'diff-down'}">${esc(formatStatPair(k, v))}</span>`).join('')}</div>`;
             })() : ''}
             ${uq ? `<div class="unique-line">★${esc(uq.name)}：${esc(uq.desc)}</div>` : ''}
             ${renderAffixTags(gear)}
@@ -1817,7 +1817,7 @@
           <div>
             <div class="card-title xi-row" style="color:var(--accent)">${Icons.svg('sect', 16, '', 'var(--accent)')}${esc(sect.name)} <span class="tag jade">${esc(rankObj.name)}</span></div>
             <div class="muted" style="color:var(--jade)">当前加成${rankObj.bonusMult > 1 ? `（×${rankObj.bonusMult.toFixed(2)}）` : ''}：${esc(formatBonus(sect.bonus, rankObj.bonusMult))}</div>
-            <div class="muted" style="font-size:11px">累计贡献 ${totalContrib}${nextRank ? ` ｜ 下阶【${esc(nextRank.name)}】需 ${nextRank.reqTotal} 累计贡献与【${esc(Data.getRealm(nextRank.reqRealm).name)}】` : ' ｜ 已达最高职阶'}</div>
+            <div class="muted" style="font-size:0.786rem">累计贡献 ${totalContrib}${nextRank ? ` ｜ 下阶【${esc(nextRank.name)}】需 ${nextRank.reqTotal} 累计贡献与【${esc(Data.getRealm(nextRank.reqRealm).name)}】` : ' ｜ 已达最高职阶'}</div>
           </div>
           <span class="tag gold">贡献 ${contrib}</span>
         </div>
@@ -1837,7 +1837,7 @@
               <span class="card-title xi-row">${Icons.itemBadge(it, it.rarity, 'sm')}${raritySpan(it.name, it.rarity)} <span class="muted">×${e.qty}</span></span>
               <button class="btn btn-sm ${contrib >= e.cost ? 'btn-primary' : ''}" data-action="buy-sect-item" data-entry="${e.id}" ${contrib >= e.cost ? '' : 'disabled'}>${e.cost} 贡献</button>
             </div>
-            <div class="muted" style="font-size:11px">${esc(it.desc)}</div>
+            <div class="muted" style="font-size:0.786rem">${esc(it.desc)}</div>
           </div>
         `;
       }).join('')}
@@ -1913,8 +1913,8 @@
             </div>
             <div class="muted">偏好：${esc(favNames)}</div>
             <div class="muted">${rec.companion ? `道侣加成${compMult > 1.001 ? `（×${compMult.toFixed(2)}）` : ''}：${formatBonus(npc.companionBonus, compMult)}` : `相知加成：${formatBonus(npc.friendBonus)}`}</div>
-            ${Data.COMPANION_ASSISTS && Data.COMPANION_ASSISTS[npc.id] ? `<div class="muted" style="font-size:11px;color:${rec.companion ? 'var(--pink)' : 'var(--text-muted)'}">${rec.companion ? '✦ ' : ''}道侣援护（${esc(Data.COMPANION_ASSISTS[npc.id].name)}）：${esc(Data.COMPANION_ASSISTS[npc.id].desc)}</div>` : ''}
-            ${rec.companion && Data.COMPANION_COMBOS && Data.COMPANION_COMBOS[npc.id] ? `<div class="muted" style="font-size:11px;color:${isMain ? 'var(--accent)' : 'var(--text-muted)'}">${isMain ? '★ ' : ''}主伴合击（${esc(Data.COMPANION_COMBOS[npc.id].name)}）：${esc(Data.COMPANION_COMBOS[npc.id].desc)}${isMain ? '' : '（设为主伴生效）'}</div>` : ''}
+            ${Data.COMPANION_ASSISTS && Data.COMPANION_ASSISTS[npc.id] ? `<div class="muted" style="font-size:0.786rem;color:${rec.companion ? 'var(--pink)' : 'var(--text-muted)'}">${rec.companion ? '✦ ' : ''}道侣援护（${esc(Data.COMPANION_ASSISTS[npc.id].name)}）：${esc(Data.COMPANION_ASSISTS[npc.id].desc)}</div>` : ''}
+            ${rec.companion && Data.COMPANION_COMBOS && Data.COMPANION_COMBOS[npc.id] ? `<div class="muted" style="font-size:0.786rem;color:${isMain ? 'var(--accent)' : 'var(--text-muted)'}">${isMain ? '★ ' : ''}主伴合击（${esc(Data.COMPANION_COMBOS[npc.id].name)}）：${esc(Data.COMPANION_COMBOS[npc.id].desc)}${isMain ? '' : '（设为主伴生效）'}</div>` : ''}
             <div class="btn-row" style="margin-top:4px">
               <button class="btn btn-sm btn-primary" data-action="npc-chat" data-npc="${npc.id}">闲谈</button>
               ${npc.spar ? `<button class="btn btn-sm" data-action="npc-spar" data-npc="${npc.id}" ${state.player.energy < 8 ? 'disabled' : ''}>${Data.getRealm(state.player.realmIndex).baseStats.maxHp * 1.1 > npc.spar.hp ? '随境切磋' : '切磋'}(8精力)</button>` : ''}
@@ -1948,7 +1948,7 @@
                   return `<button class="btn btn-sm btn-ghost" data-action="npc-gift" data-npc="${npc.id}" data-item="${it.id}">赠${esc(it.name)}(${g.count})</button>`;
                 }).join('')}
               </div>
-            ` : '<div class="muted" style="font-size:11px">行囊暂无可赠礼物（可在坊市购买）。</div>'}
+            ` : '<div class="muted" style="font-size:0.786rem">行囊暂无可赠礼物（可在坊市购买）。</div>'}
           </div>
         `;
       }).join('')}
@@ -1983,7 +1983,7 @@
         <div class="card-head">
           <div>
             <div class="card-title">游商坊市 · 定时随机货架</div>
-            <div class="muted" style="font-size:11.5px">
+            <div class="muted" style="font-size:0.821rem">
               下次自动换货：<strong id="shop-countdown" style="color:var(--accent)">${formatCountdownMmSs(remSec)}</strong>
               ${sDisc > 0 ? ` · <span style="color:var(--jade)">顾长风 -${Math.round(sDisc * 100)}%</span>` : ''}
             </div>
@@ -1992,7 +1992,7 @@
             刷新 (${refreshCost} 灵石)
           </button>
         </div>
-        <div class="muted" style="font-size:11px;margin-top:4px">
+        <div class="muted" style="font-size:0.786rem;margin-top:4px">
           每 15 分钟随机上架 <strong>${Data.SHOP_SLOT_COUNT || 7} 件</strong>货品（不固定种类，每件限购 1 次）。装备为<strong>制式过渡货</strong>（单条普通词条）；功法与符文偶有现身，主要请通过<strong>历练事件与秘境副本</strong>获取；极品/超阶词条装备请靠<strong>挂机刷怪</strong>。
         </div>
       </div>
@@ -2020,18 +2020,18 @@
               <span class="card-title xi-row">
                 ${Icons.itemBadge(it, it.rarity, 'sm')}
                 ${raritySpan(it.name, it.rarity)}${qty > 1 ? ` <span class="muted">×${qty}</span>` : ''}
-                <span class="tag ${isRareFind ? 'gold' : ''}" style="font-size:10px">${typeLabels[it.type] || '杂物'}</span>
-                ${owned ? `<span class="muted" style="font-size:11px">已有${owned}</span>` : ''}
-                ${realmLocked ? `<span class="tag" style="font-size:10px;color:var(--crimson);border-color:var(--crimson)">需${esc(Data.getRealm(reqRealm).name)}</span>` : ''}
+                <span class="tag ${isRareFind ? 'gold' : ''}" style="font-size:0.714rem">${typeLabels[it.type] || '杂物'}</span>
+                ${owned ? `<span class="muted" style="font-size:0.786rem">已有${owned}</span>` : ''}
+                ${realmLocked ? `<span class="tag" style="font-size:0.714rem;color:var(--crimson);border-color:var(--crimson)">需${esc(Data.getRealm(reqRealm).name)}</span>` : ''}
               </span>
               <span style="color:var(--accent);font-weight:600;white-space:nowrap">${price} 灵石${sDisc > 0 ? ` <span class="muted" style="text-decoration:line-through;font-weight:400">${basePrice}</span>` : ''}</span>
             </div>
             <p class="card-desc">${esc(it.desc)}</p>
             ${it.stats ? `<div class="muted">基础：${formatBonus(it.stats)} <span style="opacity:0.75">（制式 · 单条普通词条）</span></div>` : ''}
-            ${bookSk ? `<div class="muted" style="font-size:11px;color:var(--jade)">${SKILL_SLOTS[bookSk.slot]} · 每重：${esc(formatBonus(bookSk.bonusPerLevel, 1))}</div>` : ''}
-            ${bookAct ? `<div class="muted" style="font-size:11px">附带主动技：【${esc(bookAct.name)}】${esc(bookAct.desc)}</div>` : ''}
+            ${bookSk ? `<div class="muted" style="font-size:0.786rem;color:var(--jade)">${SKILL_SLOTS[bookSk.slot]} · 每重：${esc(formatBonus(bookSk.bonusPerLevel, 1))}</div>` : ''}
+            ${bookAct ? `<div class="muted" style="font-size:0.786rem">附带主动技：【${esc(bookAct.name)}】${esc(bookAct.desc)}</div>` : ''}
             <div class="card-head" style="margin-top:2px">
-              <span class="muted" style="font-size:11px">${sold ? '本轮已售罄' : '限购 1 次'}</span>
+              <span class="muted" style="font-size:0.786rem">${sold ? '本轮已售罄' : '限购 1 次'}</span>
               <button class="btn btn-sm ${canBuy ? 'btn-primary' : ''}" data-action="buy-item" data-slot="${idx}" data-item="${it.id}" ${canBuy ? '' : 'disabled'}>
                 ${sold ? '已售罄' : alreadyLearned ? '已习得' : realmLocked ? `需【${esc(Data.getRealm(reqRealm).name)}】` : canBuy ? '购买' : '灵石不足'}
               </button>
@@ -2217,11 +2217,11 @@
       insp.innerHTML = `
         <div style="min-width:0;flex:1">
           <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
-            <strong class="xi-row" style="color:${b.color};font-size:15px">${Icons.badge(Icons.getTalentIconName(node), { color: b.color, size: 'md' })}${esc(node.name)}</strong>
+            <strong class="xi-row" style="color:${b.color};font-size:1.071rem">${Icons.badge(Icons.getTalentIconName(node), { color: b.color, size: 'md' })}${esc(node.name)}</strong>
             <span class="tag">${esc(b.name)} · ${talentKindLabel(node.kind)}</span>
             ${st.isUnl ? '<span class="tag jade">已点亮</span>' : st.canUnl ? '<span class="tag gold">可点亮</span>' : ''}
           </div>
-          <div style="font-size:12.5px;margin-top:4px;line-height:1.45">
+          <div style="font-size:0.893rem;margin-top:4px;line-height:1.45">
             ${statStr !== '无' ? `<span style="color:var(--jade);font-weight:600">${esc(statStr)}</span>` : ''}
             ${node.desc ? `<span class="muted" style="margin-left:${statStr !== '无' ? '8px' : '0'}">${esc(node.desc)}</span>` : ''}
             ${statStr === '无' && !node.desc ? '<span class="muted">暂无额外属性说明</span>' : ''}
@@ -2303,7 +2303,7 @@
                 <span class="card-title xi-row">${Icons.itemBadge(r, got ? 'relic' : 'common', 'sm')}${got ? raritySpan(r.name, 'relic') : '？？？'}</span>
                 <span class="tag">${EQUIP_SLOTS[r.slot]}${got ? ' · 已拥有' : ' · 未发现'}</span>
               </div>
-              <div class="muted" style="font-size:11px">${got && uq ? `★${esc(uq.name)}：${esc(uq.desc)}` : '通过探险奇遇或挑战高阶敌人/首领发现。'}</div>
+              <div class="muted" style="font-size:0.786rem">${got && uq ? `★${esc(uq.name)}：${esc(uq.desc)}` : '通过探险奇遇或挑战高阶敌人/首领发现。'}</div>
             </div>
           `;
         }).join('')}
@@ -2368,7 +2368,7 @@
         <p class="cg-text">${esc(cg.text)}</p>
         ${Array.isArray(cg.summaryStats) ? `
           <div class="cg-stats-grid">
-            ${cg.summaryStats.map(([k, v]) => `<div class="stat-cell"><span class="k">${esc(k)}</span><span class="v" style="font-size:12px">${esc(v)}</span></div>`).join('')}
+            ${cg.summaryStats.map(([k, v]) => `<div class="stat-cell"><span class="k">${esc(k)}</span><span class="v" style="font-size:0.857rem">${esc(v)}</span></div>`).join('')}
           </div>
           <div class="muted" style="margin-top:4px">
             轮回重修将永久保留：每次飞升修炼 +25%、悟性/福缘 +3、初始灵石 +300、获赠造化玉 ×1，以及全部辅助符文、洞府、异界图谱、灵葫芦与 1 件本命器！
