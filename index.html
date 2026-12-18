@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>问仙途 · 文字修仙挂机</title>
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg" />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- 顶部栏 -->
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-seal">仙</span>
+        <div>
+          <h1 class="brand-title">问仙途</h1>
+          <span class="brand-sub" id="top-status-pill">打坐修炼中</span>
+        </div>
+      </div>
+
+      <div class="top-resources" id="top-resources"></div>
+
+      <div class="top-actions">
+        <button class="btn btn-jade" id="btn-toggle-idle" data-action="toggle-idle">托管：开启</button>
+        <button class="btn btn-ghost btn-sm" id="btn-bgm" title="开关古风背景音乐">乐：开</button>
+        <button class="btn btn-ghost btn-sm" id="btn-sfx" title="开关界面与战斗音效">声：开</button>
+        <label class="top-vol-wrap" title="调节主音量（点“设置”可分别调音乐与音效）">
+          <span class="top-vol-label">音</span>
+          <input type="range" id="top-volume-slider" class="vol-range" min="0" max="100" value="35" aria-label="主音量" />
+          <span class="top-vol-val" id="top-volume-val">35%</span>
+        </label>
+        <button class="btn btn-ghost btn-sm" id="btn-worldview" title="查看苍溟界世界观与势力">志略</button>
+        <button class="btn btn-ghost btn-sm" id="btn-theme" title="切换墨夜/宣纸主题">主题</button>
+        <button class="btn btn-ghost btn-sm" id="btn-save-modal" title="音量、乐曲设置与玉简存档">设置</button>
+      </div>
+    </header>
+
+    <!-- 主体三栏（桌面三栏；手机端由底部导航切换单栏） -->
+    <main class="main-grid" id="main-grid" data-mobile-view="center">
+      <!-- 左栏：修士面板 -->
+      <aside class="panel panel-left" id="panel-player"></aside>
+
+      <!-- 中栏：事件卷轴 + 游历纪事日志 -->
+      <section class="panel panel-center">
+        <div id="active-stage"></div>
+        <div class="log-header">
+          <h2>游历纪事</h2>
+          <div class="log-filters" id="log-filters">
+            <button class="chip active" data-filter="all">全部</button>
+            <button class="chip" data-filter="event">奇遇</button>
+            <button class="chip" data-filter="combat">战斗</button>
+            <button class="chip" data-filter="npc">红尘</button>
+            <button class="chip" data-filter="loot">收获</button>
+            <button class="chip" data-filter="break">突破</button>
+          </div>
+          <button class="btn-link" id="btn-clear-logs">清空</button>
+        </div>
+        <div class="log-list" id="log-list" aria-live="polite"></div>
+      </section>
+
+      <!-- 右栏：功能页签 -->
+      <section class="panel panel-right">
+        <nav class="tabs" id="main-tabs">
+          <button class="tab active" data-tab="idle">托管</button>
+          <button class="tab" data-tab="adventure">历练</button>
+          <button class="tab" data-tab="skills">功法</button>
+          <button class="tab" data-tab="bag">行囊</button>
+          <button class="tab" data-tab="sect">宗门</button>
+          <button class="tab" data-tab="npc">红尘</button>
+          <button class="tab" data-tab="shop">坊市</button>
+        </nav>
+        <div class="tab-body" id="tab-body"></div>
+      </section>
+    </main>
+
+    <!-- 手机端底部导航栏（桌面端自动隐藏） -->
+    <nav class="mobile-nav" id="mobile-nav" aria-label="主导航">
+      <button class="mobile-nav-btn" data-mobile-target="left">
+        <span class="m-icon">修</span>
+        <span>修士</span>
+      </button>
+      <button class="mobile-nav-btn active" data-mobile-target="center">
+        <span class="m-icon">纪</span>
+        <span>游历</span>
+        <span class="m-dot hidden" id="mobile-center-dot"></span>
+      </button>
+      <button class="mobile-nav-btn" data-mobile-target="right">
+        <span class="m-icon">途</span>
+        <span>功能</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- 存档管理弹窗 -->
+  <div class="modal-backdrop hidden" id="save-modal">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3>设置与玉简存档</h3>
+        <button class="btn-link" id="btn-close-modal">关闭</button>
+      </div>
+      <div class="modal-body">
+        <div class="mini-line" style="align-items:center">
+          <span class="muted">主音量：<strong id="volume-label">35%</strong></span>
+          <input type="range" id="volume-slider" class="vol-range" min="0" max="100" value="35" style="width:200px" />
+        </div>
+        <div class="mini-line" style="align-items:center">
+          <span class="muted">背景音乐：<strong id="bgm-volume-label">100%</strong></span>
+          <input type="range" id="bgm-volume-slider" class="vol-range" min="0" max="100" value="100" style="width:200px" />
+        </div>
+        <div class="mini-line" style="align-items:center">
+          <span class="muted">界面音效：<strong id="sfx-volume-label">100%</strong></span>
+          <input type="range" id="sfx-volume-slider" class="vol-range" min="0" max="100" value="100" style="width:200px" />
+        </div>
+        <div class="mini-line" style="align-items:center">
+          <span class="muted">背景乐曲（10首古风）</span>
+          <select id="bgm-select" class="slot-select" style="width:220px;padding:3px 8px"></select>
+        </div>
+        <p class="muted">系统每 15 秒自动保存至当前浏览器本地存储。你也可以手动导出或导入存档玉简。</p>
+        <div class="btn-row">
+          <button class="btn btn-primary" id="btn-save-now">立即存档</button>
+          <button class="btn" id="btn-export-save">导出到下方</button>
+          <button class="btn" id="btn-import-save">从下方导入</button>
+          <button class="btn btn-danger" id="btn-reset-save">重开一世</button>
+        </div>
+        <textarea id="save-textarea" rows="8" placeholder="此处可粘贴或复制 JSON 存档数据..."></textarea>
+      </div>
+    </div>
+  </div>
+
+  <!-- 《万象道图》宽屏天赋星盘弹窗 -->
+  <div class="modal-backdrop hidden" id="talent-modal">
+    <div class="modal-card talent-modal-card">
+      <div class="modal-head">
+        <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap">
+          <h3>万象道图 · 自由天赋星盘</h3>
+          <span class="tag gold" id="talent-points-badge">余 0 点</span>
+          <span class="muted" id="talent-spent-label"></span>
+        </div>
+        <div class="btn-row">
+          <button class="btn btn-sm btn-danger" id="btn-reset-talents" data-action="reset-talents">重塑洗点</button>
+          <button class="btn btn-sm" id="btn-close-talents">关闭</button>
+        </div>
+      </div>
+      <div class="talent-legend" id="talent-legend"></div>
+      <div class="talent-svg-wrap">
+        <svg id="talent-svg" viewBox="20 -100 960 920" preserveAspectRatio="xMidYMid meet"></svg>
+      </div>
+      <div class="talent-inspector" id="talent-inspector">
+        <span class="muted">将鼠标悬停或单击任意星辰节点查看详情；再次点击或点击右侧按钮即可点亮。</span>
+      </div>
+    </div>
+    <div class="talent-tooltip hidden" id="talent-tooltip" aria-hidden="true"></div>
+  </div>
+
+  <!-- 关键节点 CG / 飞升结局弹窗 -->
+  <div class="modal-backdrop hidden" id="cg-modal">
+    <div class="modal-card cg-modal-card" id="cg-modal-body"></div>
+  </div>
+
+  <!-- 《苍溟志》世界观 / 成就 / 图鉴弹窗 -->
+  <div class="modal-backdrop hidden" id="worldview-modal">
+    <div class="modal-card" style="width:min(720px,95vw);max-height:88vh;display:flex;flex-direction:column">
+      <div class="modal-head">
+        <h3>苍溟志 · 成就与图鉴</h3>
+        <button class="btn-link" id="btn-close-worldview">关闭</button>
+      </div>
+      <div class="modal-body" id="worldview-body" style="overflow-y:auto"></div>
+    </div>
+  </div>
+
+  <!-- 轻提示 -->
+  <div class="toast-box" id="toast-box"></div>
+
+  <!-- 脚本按依赖顺序加载（支持直接双击 index.html 打开） -->
+  <script src="js/namespace.js"></script>
+  <script src="js/data/realms.js"></script>
+  <script src="js/data/worldview.js"></script>
+  <script src="js/data/talents.js"></script>
+  <script src="js/data/styles.js"></script>
+  <script src="js/data/skills.js"></script>
+  <script src="js/data/items.js"></script>
+  <script src="js/data/enemies.js"></script>
+  <script src="js/data/npcs.js"></script>
+  <script src="js/data/events.js"></script>
+  <script src="js/data/dungeons.js"></script>
+  <script src="js/data/alchemy.js"></script>
+  <script src="js/data/depth.js"></script>
+  <script src="js/engine/state.js"></script>
+  <script src="js/engine/storage.js"></script>
+  <script src="js/engine/combat.js"></script>
+  <script src="js/engine/procedural.js"></script>
+  <script src="js/engine/idle.js"></script>
+  <script src="js/engine/audio.js"></script>
+  <script src="js/engine/actions.js"></script>
+  <script src="js/ui/icons.js"></script>
+  <script src="js/ui/render.js"></script>
+  <script src="js/ui/main.js"></script>
+</body>
+</html>
