@@ -186,13 +186,13 @@
    */
   Data.FLASKS = [
     { id: 'flask_heal', name: '回春露', color: '#5fb89c', cost: 40, price: 0, trigger: '血量 < 45%', desc: '自动回复 30% 最大气血。' },
-    { id: 'flask_mana', name: '聚灵饮', color: '#6eaef0', cost: 40, price: 220, trigger: '灵力 < 30%', desc: '自动回复 45% 最大灵力。' },
-    { id: 'flask_shield', name: '玄龟膏', color: '#e0a96d', cost: 45, price: 320, trigger: '无盾或血 < 65%', desc: '凝聚相当于 26% 最大气血的护盾。' },
-    { id: 'flask_crit', name: '紫霄酿', color: '#d4af6a', cost: 50, price: 420, trigger: '战斗中常驻', desc: '3 回合内暴击率 +26%、暴击伤害 +35%。' },
-    { id: 'flask_fury', name: '狂战酒', color: '#f08c6a', cost: 50, price: 480, trigger: '敌血 ≤ 45%', desc: '3 回合内总伤害 +35%。' },
-    { id: 'flask_venom', name: '百毒浆', color: '#5fb89c', cost: 45, price: 420, trigger: '战斗中常驻', desc: '3 回合内中毒/灼烧率 +35%、持续伤 +30%。' },
-    { id: 'flask_leech', name: '嗜血丹露', color: '#d96b6b', cost: 45, price: 520, trigger: '血量 < 60%', desc: '3 回合内吸血 +22%。' },
-    { id: 'flask_iron', name: '金刚液', color: '#9aa3b0', cost: 45, price: 460, trigger: '战斗中常驻', desc: '3 回合内减伤 +20%、反伤 +45%。' }
+    { id: 'flask_mana', name: '聚灵饮', color: '#6eaef0', cost: 40, price: 520, trigger: '灵力 < 30%', desc: '自动回复 45% 最大灵力。' },
+    { id: 'flask_shield', name: '玄龟膏', color: '#e0a96d', cost: 45, price: 780, trigger: '无盾或血 < 65%', desc: '凝聚相当于 26% 最大气血的护盾。' },
+    { id: 'flask_crit', name: '紫霄酿', color: '#d4af6a', cost: 50, price: 1100, trigger: '战斗中常驻', desc: '3 回合内暴击率 +26%、暴击伤害 +35%。' },
+    { id: 'flask_fury', name: '狂战酒', color: '#f08c6a', cost: 50, price: 1300, trigger: '敌血 ≤ 45%', desc: '3 回合内总伤害 +35%。' },
+    { id: 'flask_venom', name: '百毒浆', color: '#5fb89c', cost: 45, price: 1050, trigger: '战斗中常驻', desc: '3 回合内中毒/灼烧率 +35%、持续伤 +30%。' },
+    { id: 'flask_leech', name: '嗜血丹露', color: '#d96b6b', cost: 45, price: 1450, trigger: '血量 < 60%', desc: '3 回合内吸血 +22%。' },
+    { id: 'flask_iron', name: '金刚液', color: '#9aa3b0', cost: 45, price: 1200, trigger: '战斗中常驻', desc: '3 回合内减伤 +20%、反伤 +45%。' }
   ];
   Data.getFlask = function (id) {
     return Data.FLASKS.find((f) => f.id === id) || null;
@@ -384,13 +384,20 @@
    * 12. 历练灵佑 · 临时特殊 Buff（持续 N 场战斗，最多同时生效 3 个，重复获得刷新并叠加场次）
    */
   Data.MAX_EXPLORE_BUFFS = 3;
+  Data.MAX_EXPLORE_DEBUFFS = 2;
   Data.EXPLORE_BUFFS = [
     { id: 'buff_battle_fervor', name: '战意沸腾', charges: 25, color: '#f08c6a', desc: '攻击 +15%，暴击率 +8%。', stats: { atkMult: 0.15, critChance: 0.08 } },
     { id: 'buff_treasure_aura', name: '福星庇佑', charges: 30, color: '#d4af6a', desc: '掉落 +35%，灵石 +25%。', stats: { dropMult: 0.35, stoneMult: 0.25 } },
     { id: 'buff_spirit_tide', name: '灵潮灌顶', charges: 25, color: '#6eaef0', desc: '修炼 +28%，每回合回蓝 +10。', stats: { cultMult: 0.28, mpRegen: 10 } },
     { id: 'buff_jade_barrier', name: '玄玉护体', charges: 20, color: '#5fb89c', desc: '减伤 +12%，开局护盾 +18%。', stats: { dmgReduce: 0.12, startShieldPct: 0.18 } },
     { id: 'buff_keen_edge', name: '破甲锐气', charges: 25, color: '#e0a96d', desc: '破甲 +18%，总伤害 +12%。', stats: { armorPen: 0.18, finalDmg: 0.12 } },
-    { id: 'buff_ailment_surge', name: '万煞同鸣', charges: 25, color: '#c58af9', desc: '持续伤 +28%，中毒/灼烧率各 +10%。', stats: { dotMult: 0.28, poisonChance: 0.10, burnChance: 0.10 } }
+    { id: 'buff_ailment_surge', name: '万煞同鸣', charges: 25, color: '#c58af9', desc: '持续伤 +28%，中毒/灼烧率各 +10%。', stats: { dotMult: 0.28, poisonChance: 0.10, burnChance: 0.10 } },
+    // 历练煞厄 · 临时负面状态（仅由历练事件触发，持续 N 场战斗后消散，与正向灵佑分开计数）
+    { id: 'debuff_qi_chaos', name: '气血翻涌', isDebuff: true, charges: 14, color: '#e06c75', desc: '攻击 -12%，暴击率 -6%。', stats: { atkMult: -0.12, critChance: -0.06 } },
+    { id: 'debuff_inner_chill', name: '寒煞侵脉', isDebuff: true, charges: 15, color: '#d97762', desc: '修炼 -20%，速度 -3。', stats: { cultMult: -0.20, spd: -3 } },
+    { id: 'debuff_muddle', name: '灵台蒙尘', isDebuff: true, charges: 16, color: '#c85a7c', desc: '悟性 -4，总伤害 -10%。', stats: { ins: -4, finalDmg: -0.10 } },
+    { id: 'debuff_hex', name: '晦气缠身', isDebuff: true, charges: 18, color: '#b86bc2', desc: '福缘 -4，掉落 -20%，灵石 -15%。', stats: { luck: -4, dropMult: -0.20, stoneMult: -0.15 } },
+    { id: 'debuff_frail', name: '护体受损', isDebuff: true, charges: 14, color: '#d46a6a', desc: '防御 -15%，减伤 -8%。', stats: { defMult: -0.15, dmgReduce: -0.08 } }
   ];
   Data.getExploreBuff = function (id) {
     return Data.EXPLORE_BUFFS.find((b) => b.id === id) || null;

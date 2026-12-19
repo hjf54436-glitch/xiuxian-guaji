@@ -13,8 +13,13 @@
       doneFlag: 'mq_1_done',
       zones: ['zone_qingyun'],
       minRealm: 0,
-      rewardHint: '开启主线 · 历练灵佑/道痕',
-      hint: '前往【青云山脚】外出历练，寻觅神秘玉简的线索。'
+      cluesNeeded: 2,
+      clueSnippets: [
+        '山风掠过竹梢，你拾起半片刻着残缺云纹的青玉碎屑，指尖隐约感到一丝微弱灵颤。',
+        '途经山脚茶棚，听闻老樵夫低语：近日后山夜半常有青光冲天，似有上古玉简将现。'
+      ],
+      rewardHint: '开启主线 · 本世道痕',
+      hint: '在【青云山脚】及周边漫行历练，随缘收集异象传闻；线索齐备后自会引出正幕。'
     },
     {
       id: 'mq_2',
@@ -24,8 +29,14 @@
       requireFlag: 'mq_1_done',
       zones: ['zone_luoxia'],
       minRealm: 3,
-      rewardHint: '血煞线索 · 筑基丹 · 道痕',
-      hint: '达到炼气圆满后前往【落霞幽林】历练，追查血煞门与秘卷第二钥。'
+      cluesNeeded: 3,
+      clueSnippets: [
+        '路旁一株古松树干上留着一道极深的血色剑痕，煞气经年未散，隐约指向落霞深处。',
+        '一位匆忙赶路的散修压低声音提醒你：近来有血煞门暗哨在霞雾中四处翻找第二枚秘卷之钥。',
+        '怀中青云残简忽而微微发烫，隐隐与霞林深处某处古剑气产生了共鸣。'
+      ],
+      rewardHint: '血煞线索 · 筑基丹 · 本世道痕',
+      hint: '达到炼气圆满后在【落霞幽林】及周边漫行，追查血煞门与秘卷第二钥的踪迹。'
     },
     {
       id: 'mq_3',
@@ -35,8 +46,14 @@
       requireFlag: 'mq_2_done',
       zones: ['zone_mine'],
       minRealm: 6,
-      rewardHint: '寒渊线索 · 结金丹 · 道痕',
-      hint: '前往【黑风古矿】历练，阻止血煞门祭司强启寒渊封印。'
+      cluesNeeded: 3,
+      clueSnippets: [
+        '你在矿道碎石间发现几枚画满诡异暗红符文的祭旗残片，空气中弥漫着刺骨寒意。',
+        '从失控傀儡核心的残存灵影里，你窥见黑袍祭司正驱赶大批邪修向古矿最底层汇聚。',
+        '脚下大地传来一声低沉闷响，似有某种被镇压千年的古老封印正在矿底剧烈松动！'
+      ],
+      rewardHint: '寒渊线索 · 结金丹 · 本世道痕',
+      hint: '在【黑风古矿】一带漫行探查，循着黑祭线索逼近血煞门祭司的阴谋。'
     },
     {
       id: 'mq_4',
@@ -46,8 +63,14 @@
       requireFlag: 'mq_3_done',
       zones: ['zone_frost'],
       minRealm: 9,
-      rewardHint: '心魔试炼 · 化婴破障丹',
-      hint: '踏入【玄霜灵谷】历练，直面寒渊心魔并抉择己道。'
+      cluesNeeded: 3,
+      clueSnippets: [
+        '玄霜谷的冰镜崖壁倒映出的并非你的面容，而是一道模糊却威严的上古剑修虚影。',
+        '你在风雪中拾到一页冻僵的古修手札，上面潦草写着：“欲取寒渊真钥，先过己心之劫。”',
+        '识海深处忽起清越钟鸣，寒渊封印的入口已在漫天飞雪尽头悄然敞开。'
+      ],
+      rewardHint: '心魔试炼 · 化婴破障丹 · 本世道痕',
+      hint: '踏入【玄霜灵谷】随缘漫行，待寒渊线索齐备，直面心魔抉择己道。'
     },
     {
       id: 'mq_5',
@@ -57,8 +80,14 @@
       requireFlag: 'mq_4_done',
       zones: null,
       minRealm: 12,
+      cluesNeeded: 3,
+      clueSnippets: [
+        '夜观天象，苍溟界穹顶的星辰轨迹竟与你怀中青云秘卷的纹路悄然重合。',
+        '行至高处，云海深处隐约传来一阵飘渺仙乐，元婴随之轻颤，似有上界召唤。',
+        '青云秘卷三钥灵光尽数贯通，只待下一场机缘，便可引动仙门异象！'
+      ],
       rewardHint: '青云秘卷·真本（飞升前置）',
-      hint: '突破至【元婴初期】后任意区域历练，见证秘卷圆满与上界传闻。'
+      hint: '突破至【元婴初期】后在任意区域漫行，静候秘卷圆满与上界天兆。'
     },
     {
       id: 'mq_6',
@@ -68,8 +97,14 @@
       requireFlag: 'mq_5_done',
       zones: ['zone_star', 'zone_sky'],
       minRealm: 16,
-      rewardHint: '天门印信 · 天赋点 +1',
-      hint: '踏入【化神初期】后前往【星陨废墟】或【凌霄云台】历练，凝聚登仙印信。'
+      cluesNeeded: 3,
+      clueSnippets: [
+        '星砂残片间闪烁着一点不灭金芒，那是三千七百年前上古尊者陨落时遗留的道印。',
+        '凌霄罡风中仿佛回荡着九道沧桑叹息，考验着你这具化神道躯的道心是否纯粹。',
+        '九尊残印已尽数响应你的气息，天门印信即将于下一处高台凝聚成形！'
+      ],
+      rewardHint: '天门印信 · 天赋点 +1 · 本世道痕',
+      hint: '踏入【化神初期】后在【星陨废墟】或【凌霄云台】漫行，凝聚登仙印信。'
     }
   ];
 
@@ -580,14 +615,25 @@
         {
           label: '静心参悟碑文',
           desc: '悟性越高成功率越高',
-          check: { stat: 'ins', base: 0.45, perPoint: 0.03 },
-          success: { expScale: 2.2, log: '你凝神细观半晌，忽觉灵光一闪，碑文竟在脑海中连成一段精妙口诀，修为大增！' },
-          fail: { expScale: 0.7, log: '字迹实在残缺太多，你只领会了皮毛，但静坐参悟亦算有所收获。' }
+          check: { stat: 'ins', base: 0.42, perPoint: 0.026 },
+          success: { expScale: 2.4, insight: 12, log: '你凝神细观半晌，忽觉灵光一闪，碑文竟在脑海中连成一段精妙口诀，修为大增！' },
+          fail: { mpPct: -0.35, expScale: -0.45, grantDebuff: 'debuff_muddle', isBad: true, log: '残缺碑文暗藏逆乱意境，强行推演反而令你识海剧痛、灵台蒙尘！' }
         },
         {
           label: '拓印边角纹路，顺道搜寻四周',
-          desc: '稳妥获灵石与灵草',
-          effect: { stonesScale: 1.4, items: [{ id: 'mat_spirit_herb', count: 2 }], log: '你在石碑底座下拾得几枚前人遗落的灵石与两株青灵草。' }
+          desc: '搜索四周',
+          outcomes: [
+            { weight: 60, stonesScale: 1.4, items: [{ id: 'mat_spirit_herb', count: 2 }], log: '你在石碑底座下拾得几枚前人遗落的灵石与两株青灵草。' },
+            { weight: 40, energy: -6, log: '你在荒草里摸索了半天，除了几只惊飞的虫蚁外一无所获，白耗了脚力。' }
+          ]
+        },
+        {
+          label: '挥袖拂去苔藓，试图撬动碑座',
+          outcomes: [
+            { weight: 30, stonesScale: 2.4, log: '碑座松动，底下果然压着一只锈蚀的小钱袋！' },
+            { weight: 45, hpPct: -0.22, energy: -6, isBad: true, log: '石碑骤然歪斜砸下，你险险避开要害却仍被碎石震伤！' },
+            { weight: 25, triggerCombat: true, bonusMult: 1.2, isBad: true, log: '惊动了蛰伏在碑底的妖物，它咆哮着扑了出来！' }
+          ]
         }
       ]
     },
@@ -613,20 +659,29 @@
       id: 'ev_wandering_peddler',
       title: '云游货郎',
       weight: 15,
-      text: '路边大石上坐着一位背着大竹篓的怪老头，见你走过便嘿嘿一笑：“小友有缘，我这儿刚收了一枚神秘丹药，只需 40 灵石，敢不敢赌一把？”',
+      text: '路边大石上坐着一位背着大竹篓的怪老头，见你走过便嘿嘿一笑：“小友有缘，我这儿刚收了一枚封蜡丹药，只需 85 灵石，敢不敢赌一把？”',
       choices: [
         {
-          label: '支付 40 灵石买下丹药',
-          desc: '福缘越高越可能开出好物',
-          cost: { stones: 40 },
-          check: { stat: 'luck', base: 0.45, perPoint: 0.03 },
-          success: { items: [{ id: 'pill_exp_m', count: 1 }], log: '打开瓷瓶，浓郁药香扑鼻而来——竟是一枚品相极佳的【聚灵丹】！' },
-          fail: { items: [{ id: 'pill_exp_s', count: 1 }], log: '药力寻常，是一枚【凝神丹】，倒也不算亏。' }
+          label: '付 85 灵石买下并当场服下',
+          desc: '福缘赌运',
+          cost: { stones: 85 },
+          check: { stat: 'luck', base: 0.38, perPoint: 0.024 },
+          success: { items: [{ id: 'pill_exp_m', count: 1 }], expScale: 2.2, insight: 16, log: '丹丸入口竟化作滚滚灵潮！怪老头还顺手塞了你另一枚【聚灵丹】！' },
+          fail: { hpPct: -0.28, grantDebuff: 'debuff_qi_chaos', isBad: true, log: '丹药刚下肚便泛起一阵恶臭，竟是过期变质的废丹！回头时怪老头早已没了踪影。' }
+        },
+        {
+          label: '压价到 45 灵石只要一只未拆药瓶',
+          cost: { stones: 45 },
+          outcomes: [
+            { weight: 35, items: [{ id: 'pill_exp_s', count: 1 }], log: '瓶里是一枚寻常的【凝神丹】，勉强保本。' },
+            { weight: 45, isBad: true, log: '揭开蜡封，瓶里只剩半撮受潮发霉的草木灰。' },
+            { weight: 20, items: [{ id: 'pill_insight', count: 1 }], log: '竟意外捡了个漏——里面是一枚【悟道清心丹】！' }
+          ]
         },
         {
           label: '婉言谢绝，继续赶路',
           desc: '留存灵石',
-          effect: { expScale: 0.5, log: '你拱手告辞，继续沿着山道前行。' }
+          effect: { log: '你拱手告辞，继续沿着山道前行。' }
         }
       ]
     },
@@ -659,10 +714,10 @@
       choices: [
         {
           label: '恭敬三拜后尝试开启木匣',
-          desc: '福缘检定，可能获灵石与装备/丹药',
-          check: { stat: 'luck', base: 0.5, perPoint: 0.025 },
-          success: { stonesScale: 2.6, items: [{ id: 'pill_exp_s', count: 2 }], log: '禁制仿佛感应到你的敬意自行消散，木匣中整齐放着灵石与两瓶凝神丹！' },
-          fail: { hpPct: -0.14, stonesScale: 1.2, log: '残余禁制微微震荡，震得你气血翻涌，好在还是取出了匣中灵石。' }
+          desc: '福缘检定',
+          check: { stat: 'luck', base: 0.44, perPoint: 0.024 },
+          success: { stonesScale: 2.8, items: [{ id: 'pill_exp_s', count: 2 }], randomEquip: true, log: '禁制仿佛感应到你的敬意自行消散，木匣中整齐放着灵石、法器与两瓶凝神丹！' },
+          fail: { hpPct: -0.32, mpPct: -0.30, grantDebuff: 'debuff_frail', isBad: true, log: '残余禁制轰然炸裂，震得你口吐鲜血、护体受损，木匣也在余波中化为齑粉！' }
         },
         {
           label: '仅搜寻石室外围便退去',
@@ -699,16 +754,24 @@
       choices: [
         {
           label: '凝视井中仙影，体悟身姿',
-          desc: '悟性检定，大概率获大量修为',
-          check: { stat: 'ins', base: 0.55, perPoint: 0.03 },
-          success: { expScale: 2.0, log: '仙影挥袖间似乎暗合大道韵律，你如醍醐灌顶！' },
-          fail: { hpPct: -0.06, expScale: 0.6, log: '井水忽起涟漪，一阵眩晕袭来，只记住零星片段。' }
+          desc: '悟性检定',
+          check: { stat: 'ins', base: 0.48, perPoint: 0.026 },
+          success: { expScale: 2.2, insight: 10, log: '仙影挥袖间似乎暗合大道韵律，你如醍醐灌顶！' },
+          fail: { hpPct: -0.20, mpPct: -0.25, grantDebuff: 'debuff_inner_chill', isBad: true, log: '井中身影忽然扭曲咧嘴，一股阴寒刺骨的水气顺着目光钻入经脉！' }
         },
         {
-          label: '投下一枚灵石许愿',
-          desc: '消耗 5 灵石，换取好心情与少量福缘收获',
-          cost: { stones: 5 },
-          effect: { stones: 25, log: '灵石沉底竟震出一只浮上来的旧荷包，里面装着 25 灵石！' }
+          label: '投下灵石许愿',
+          desc: '投入灵石',
+          cost: { stones: 15 },
+          outcomes: [
+            { weight: 35, stones: 45, log: '灵石沉底竟震出一只浮上来的旧荷包，里面装着 45 灵石！' },
+            { weight: 45, log: '扑通一声，灵石沉入深不见底的井水，水面很快重归平静。' },
+            { weight: 20, grantDebuff: 'debuff_hex', isBad: true, log: '井底传来一声诡异叹息，水纹泛冷，你莫名觉得背脊发凉。' }
+          ]
+        },
+        {
+          label: '莫管井中异象，转身离开',
+          effect: { log: '你暗觉古井阴森，收回目光径直走出道观。' }
         }
       ]
     },
@@ -722,9 +785,9 @@
         {
           label: '以灵力牵引雷丝淬炼经脉',
           desc: '可能轻伤，但修为大进',
-          check: { stat: 'ins', base: 0.5, perPoint: 0.025 },
-          success: { expScale: 2.4, hpPct: -0.08, log: '雷丝虽麻痹周身，却洗去了不少经脉杂质！' },
-          fail: { hpPct: -0.18, expScale: 1.0, log: '雷劲比预想猛烈，劈得你发梢直立，所幸根基无碍。' }
+          check: { stat: 'ins', base: 0.45, perPoint: 0.024 },
+          success: { expScale: 2.6, hpPct: -0.08, log: '雷丝虽麻痹周身，却洗去了不少经脉杂质！' },
+          fail: { hpPct: -0.34, mpPct: -0.30, expScale: -0.5, isBad: true, log: '雷劲比预想猛烈数倍，劈得你焦黑倒飞，体表灼伤、修为亦有所倒退！' }
         },
         {
           label: '折下一截焦木留作卖钱',
@@ -743,9 +806,9 @@
         {
           label: '拔出断剑感受残存剑意',
           desc: '有概率直接获得【青钢剑】',
-          check: { stat: 'luck', base: 0.32, perPoint: 0.025 },
+          check: { stat: 'luck', base: 0.34, perPoint: 0.022 },
           success: { items: [{ id: 'eq_iron_blade', count: 1 }], log: '锈迹寸寸剥落，露出里面寒光凛冽的【青钢剑】！' },
-          fail: { expScale: 1.6, log: '断剑化作飞灰，但一缕精纯剑意融入你的丹田。' }
+          fail: { hpPct: -0.26, grantDebuff: 'debuff_qi_chaos', isBad: true, log: '刚一握紧剑柄，残剑骤然反噬出一道凌厉煞气，划伤你的手掌并扰乱气血！' }
         },
         {
           label: '在剑冢前鞠躬致意后离开',
@@ -808,9 +871,9 @@
         {
           label: '顺着矿脉再往深处探看',
           desc: '福缘检定，可能获内丹与更多灵石',
-          check: { stat: 'luck', base: 0.55, perPoint: 0.025 },
-          success: { items: [{ id: 'mat_beast_core', count: 2 }], stonesScale: 2.0, log: '矿脉深处竟藏着两枚妖兽内丹与不少碎灵石！' },
-          fail: { hpPct: -0.18, stonesScale: 1.4, log: '几块松动落石砸落下来，你抓了一把灵石便迅速撤出。' }
+          check: { stat: 'luck', base: 0.46, perPoint: 0.022 },
+          success: { items: [{ id: 'mat_beast_core', count: 2 }], stonesScale: 2.6, log: '矿脉深处竟藏着两枚妖兽内丹与不少碎灵石！' },
+          fail: { hpPct: -0.34, energy: -8, stonesScale: -1.0, isBad: true, log: '矿道轰然塌方！你狼狈逃出，不仅被落石砸伤，慌乱间还丢了不少灵石。' }
         }
       ]
     },
@@ -824,9 +887,9 @@
         {
           label: '仔细翻找还能使用的法器',
           desc: '福缘检定，有概率获【玄铁重拳套】',
-          check: { stat: 'luck', base: 0.35, perPoint: 0.025 },
+          check: { stat: 'luck', base: 0.35, perPoint: 0.022 },
           success: { items: [{ id: 'eq_iron_gauntlet', count: 1 }], log: '你在炉灰下掘出一副保存完好的【玄铁重拳套】！' },
-          fail: { stonesScale: 1.8, log: '多数法器早已灵性尽失，但拆下的边角料也值不少灵石。' }
+          fail: { hpPct: -0.25, mpPct: -0.25, isBad: true, log: '炉灰下埋着一枚残损引火阵，轰然炸开灼伤了你的双臂，一无所获！' }
         },
         {
           label: '借余温打坐淬体',
@@ -898,9 +961,9 @@
         {
           label: '凭直觉顺着灯火走进去',
           desc: '福缘检定',
-          check: { stat: 'luck', base: 0.55, perPoint: 0.025 },
-          success: { stonesScale: 2.8, items: [{ id: 'pill_exp_m', count: 1 }], log: '灯火尽头竟是一座温暖的小祭坛，放着前人留下的聚灵丹与灵石！' },
-          fail: { energy: -6, log: '你在原地绕了半天圈子，白白折腾了不少脚力。' }
+          check: { stat: 'luck', base: 0.46, perPoint: 0.022 },
+          success: { stonesScale: 3.0, items: [{ id: 'pill_exp_m', count: 1 }], log: '灯火尽头竟是一座温暖的小祭坛，放着前人留下的聚灵丹与灵石！' },
+          fail: { energy: -14, hpPct: -0.18, grantDebuff: 'debuff_muddle', isBad: true, log: '你在幻阵里兜兜转转直至筋疲力尽，还被幽蓝狐火灼得神思恍惚！' }
         },
         {
           label: '紧守心神，原路退出',
@@ -920,12 +983,12 @@
       text: '荒凉石亭的棋盘上滚落着一枚非金非玉的六面骰子，每当你眨眼，上面的点数便自行变换。',
       choices: [
         {
-          label: '掷出一把！赌上 60 灵石',
-          desc: '福缘检定（较低基础概率），胜则赢得异宝【天机百变骰】',
-          cost: { stones: 60 },
-          check: { stat: 'luck', base: 0.40, perPoint: 0.025 },
+          label: '掷出一把！赌上灵石',
+          desc: '福缘赌运',
+          cost: { stones: 120 },
+          check: { stat: 'luck', base: 0.34, perPoint: 0.022 },
           success: { setFlag: 'got_relic_dice', items: [{ id: 'uq_item_chaos_dice', count: 1 }], log: '骰子化作一道金光落入你掌心！你获得了奇遇异宝【天机百变骰】！' },
-          fail: { expScale: 1.5, items: [{ id: 'rune_burn', count: 1 }], log: '骰子滴溜溜滚入草丛消失，只留下一枚【符文·灼热附魔】。' }
+          fail: { hpPct: -0.22, grantDebuff: 'debuff_hex', isBad: true, log: '骰子滴溜溜滚出一点血红，连同你押上的灵石一并化作青烟消散，霉运缠身！' }
         },
         {
           label: '不赌天意，静观棋局领悟',
@@ -1403,7 +1466,7 @@
       weight: 16,
       text: '退潮的江滩露出一艘古老商舟的残骸，船舱缝隙里隐约闪着灵石微光。',
       choices: [
-        { label: '潜入残骸搜寻', desc: '福缘检定', check: { stat: 'luck', base: 0.55, perPoint: 0.025 }, success: { stonesScale: 2.0, items: [{ id: 'eq_wood_charm', count: 1 }], log: '你在船舱摸出一袋灵石与一枚【桃木辟邪符】！' }, fail: { hpPct: -0.08, stonesScale: 0.8, log: '被暗流刮伤少许，只捡到几块灵石。' } },
+        { label: '潜入残骸搜寻', desc: '福缘检定', check: { stat: 'luck', base: 0.46, perPoint: 0.022 }, success: { stonesScale: 2.2, items: [{ id: 'eq_wood_charm', count: 1 }], log: '你在船舱摸出一袋灵石与一枚【桃木辟邪符】！' }, fail: { hpPct: -0.26, energy: -8, isBad: true, log: '暗流骤起，你被腐朽船板划得鲜血淋漓，呛了好几口江水才逃回岸上。' } },
         { label: '在岸边拾些零碎灵草', desc: '安全稳妥', effect: { items: [{ id: 'mat_spirit_herb', count: 2 }], log: '采得两株青灵草，刚好可用于炼丹。' } }
       ]
     },
@@ -1476,7 +1539,8 @@
       weight: 16,
       text: '冰封湖面倒映出一轮皎洁明月，湖心飘荡着点点幽蓝灵光。',
       choices: [
-        { label: '踏冰拾取灵光', desc: '福缘检定', check: { stat: 'luck', base: 0.55, perPoint: 0.025 }, success: { randomEquip: true, insight: 25, log: '灵光凝聚成一件匹配你境界的精良法器！' }, fail: { expScale: 1.6, log: '灵光触手即散，化作一缕精纯修为。' } }
+        { label: '踏冰拾取灵光', desc: '福缘检定', check: { stat: 'luck', base: 0.44, perPoint: 0.022 }, success: { randomEquip: true, insight: 25, log: '灵光凝聚成一件匹配你境界的精良法器！' }, fail: { hpPct: -0.28, grantDebuff: 'debuff_inner_chill', isBad: true, log: '脚下薄冰咔嚓裂开，刺骨寒水瞬间吞没双腿，灵光也消散无踪！' } },
+        { label: '留在岸边静观月影', effect: { expScale: 0.9, log: '冷月倒映冰面，你并未贸然踏足。' } }
       ]
     },
     {
@@ -1554,7 +1618,7 @@
       weight: 22,
       text: '峡谷中央矗立着一块刻满紫电符文的断碑，相传唯能承受一道引雷而不退者，可得天雷阁遗泽。',
       choices: [
-        { label: '运功引雷淬体', desc: '悟性检定', check: { stat: 'ins', base: 0.55, perPoint: 0.02 }, success: { setFlag: 'thunder_stele_1', items: [{ id: 'mat_divine_jade', count: 1 }, { id: 'pill_ins', count: 1 }], insight: 30, log: '紫电贯体而过，碑底暗格弹开，露出【造化玉】与悟道丹！' }, fail: { expScale: 1.8, insight: 12, log: '你被雷弧震退半步，虽未开碑却也悟出几分雷意。' } },
+        { label: '运功引雷淬体', desc: '悟性检定', check: { stat: 'ins', base: 0.46, perPoint: 0.02 }, success: { setFlag: 'thunder_stele_1', items: [{ id: 'mat_divine_jade', count: 1 }, { id: 'pill_ins', count: 1 }], insight: 30, log: '紫电贯体而过，碑底暗格弹开，露出【造化玉】与悟道丹！' }, fail: { hpPct: -0.35, mpPct: -0.35, grantDebuff: 'debuff_qi_chaos', isBad: true, log: '引雷失控，紫电直贯脏腑，将你劈得口吐黑烟、倒退数丈！' } },
         { label: '拓印碑文后离去', desc: '稳获悟道 +24', effect: { setFlag: 'thunder_stele_1', insight: 24, log: '你细细记下几道雷纹，对术法运转有了新解。' } }
       ]
     },
@@ -1795,7 +1859,7 @@
       weight: 10,
       text: '因你主动开启天劫压制，苍穹裂开一只炽烈雷眼！雷眼核心处悬浮着两枚凝结天道威压的造化玉。',
       choices: [
-        { label: '逆天探手强取！', desc: '福缘检定（胜获造化玉×2，败损 35% 气血且无收获）', check: { stat: 'luck', base: 0.45, perPoint: 0.02 }, success: { items: [{ id: 'mat_divine_jade', count: 2 }], insight: 50, log: '雷霆炸响，你竟硬生生夺下【造化玉】×2！' }, fail: { hpPct: -0.35, log: '雷弧反噬重创经脉（气血 -35%），未能夺下造化玉！' } },
+        { label: '逆天探手强取！', desc: '福缘检定', check: { stat: 'luck', base: 0.38, perPoint: 0.018 }, success: { items: [{ id: 'mat_divine_jade', count: 2 }], insight: 55, log: '雷霆炸响，你竟硬生生夺下【造化玉】×2！' }, fail: { hpPct: -0.45, mpPct: -0.45, expScale: -1.0, grantDebuff: 'debuff_frail', isBad: true, log: '天威雷弧轰然反噬！你经脉重创、修为震散，未能夺下造化玉！' } },
         { label: '借天威磨砺道心', desc: '稳获悟道 +60 与灵石', effect: { insight: 60, stonesScale: 2.2, log: '你在雷威下盘膝吐纳，收获颇丰。' } }
       ]
     },
@@ -1821,7 +1885,7 @@
       weight: 18,
       text: '断桥边坐着一位独钓寒江的白发老翁，鱼线竟无钩。他笑问：“小友可曾见过不求鱼的钓客？”',
       choices: [
-        { label: '坐下听他吟完一曲渔歌', desc: '悟性检定（胜获悟道清心丹 + 悟道 +28）', check: { stat: 'ins', base: 0.50, perPoint: 0.025 }, success: { setFlag: 'canglan_fisher_1', items: [{ id: 'pill_insight', count: 1 }], insight: 28, log: '“善！”老翁赠你一枚【悟道清心丹】，化作一缕青烟消散。' }, fail: { setFlag: 'canglan_fisher_1', items: [{ id: 'gift_tea', count: 1 }], expScale: 1.5, log: '老翁含笑摇头，留下一包【清心灵茶】当作茶资。' } },
+        { label: '坐下听他吟完一曲渔歌', desc: '悟性检定', check: { stat: 'ins', base: 0.44, perPoint: 0.022 }, success: { setFlag: 'canglan_fisher_1', items: [{ id: 'pill_insight', count: 1 }], insight: 28, log: '“善！”老翁赠你一枚【悟道清心丹】，化作一缕青烟消散。' }, fail: { setFlag: 'canglan_fisher_1', energy: -10, insight: -8, isBad: true, log: '渔歌绵长诡谲，你越听越觉头昏脑胀，醒来时老翁已去，自己反倒耗神不少。' } },
         { label: '敬赠 30 灵石请教行水法门', desc: '获青灵草 ×3 与悟道 +18', cost: { stones: 30 }, effect: { setFlag: 'canglan_fisher_1', items: [{ id: 'mat_spirit_herb', count: 3 }], insight: 18, log: '老翁指点几句吐纳诀窍，令你受益匪浅。' } }
       ]
     },
@@ -1832,7 +1896,7 @@
       weight: 16,
       text: '沸腾的岩浆池畔绽放着一株晶莹剔透的琉璃火莲，花蕊正吞吐着精纯火灵。',
       choices: [
-        { label: '冒着热浪徒手采摘', desc: '福缘检定（胜获内丹×2+聚灵丹，败损 22% 气血）', check: { stat: 'luck', base: 0.48, perPoint: 0.02 }, success: { items: [{ id: 'mat_beast_core', count: 2 }, { id: 'pill_exp_m', count: 1 }], log: '火莲在掌心化作灵液与丹丸！' }, fail: { hpPct: -0.22, log: '岩浆骤然喷溅，灼伤了你的手臂（气血 -22%）！' } },
+        { label: '冒着热浪徒手采摘', desc: '福缘检定', check: { stat: 'luck', base: 0.42, perPoint: 0.02 }, success: { items: [{ id: 'mat_beast_core', count: 2 }, { id: 'pill_exp_m', count: 1 }], log: '火莲在掌心化作灵液与丹丸！' }, fail: { hpPct: -0.34, grantDebuff: 'debuff_qi_chaos', isBad: true, log: '岩浆骤然喷溅，炽热火毒顺着掌心窜入经脉，你痛呼退开！' } },
         { label: '斩杀池边护花魔犬后取花', desc: '战精英赤焰魔犬，胜获内丹×2与灵石', effect: { triggerCombatEnemy: 'en_fire_hound', elite: true, onWin: { items: [{ id: 'mat_beast_core', count: 2 }], stonesScale: 2.5, log: '魔犬伏诛，你从容收下琉璃花与内丹。' }, onLose: { log: '魔犬烈焰逼人，你只得退避。' } } },
         { label: '远观火韵片刻离去', desc: '稳获修为', effect: { expScale: 1.5, log: '火灵燥气在观摩间竟化作几分清明。' } }
       ]
@@ -1856,7 +1920,7 @@
       weight: 16,
       text: '雷泽深处矗立着一株通体泛着青铜光泽的枯树，枝桠间不断噼啪劈落紫色细雷。',
       choices: [
-        { label: '盘坐树下引雷入体', desc: '悟性检定（胜获悟道 +42 与修为，败损 28% 气血）', check: { stat: 'ins', base: 0.50, perPoint: 0.02 }, success: { insight: 42, expScale: 2.2, log: '雷霆洗涤经脉，你对雷法的节奏豁然开朗！' }, fail: { hpPct: -0.28, log: '一道粗雷直劈天灵，震得你气血翻涌（气血 -28%）！' } },
+        { label: '盘坐树下引雷入体', desc: '悟性检定', check: { stat: 'ins', base: 0.44, perPoint: 0.02 }, success: { insight: 42, expScale: 2.2, log: '雷霆洗涤经脉，你对雷法的节奏豁然开朗！' }, fail: { hpPct: -0.38, mpPct: -0.35, grantDebuff: 'debuff_frail', isBad: true, log: '一道粗雷直劈天灵，劈得你皮开肉绽、护体受损！' } },
         { label: '斩落一截雷击铜枝', desc: '惊动精英紫电雷隼，胜获装备与寒髓晶', effect: { triggerCombatEnemy: 'en_thunder_bird', elite: true, onWin: { randomEquip: true, items: [{ id: 'mat_frost_crystal', count: 1 }], log: '击退雷隼，树洞中滚出一件宝物与寒髓晶！' }, onLose: { log: '雷隼俯冲迅疾，你被迫撤离。' } } }
       ]
     },
@@ -1880,7 +1944,7 @@
       text: '茫茫雪原中竟亮起一盏暖红灯笼，一间木屋茶肆飘出奇异茶香，掌柜是位摇着折扇的蒙面女子。',
       choices: [
         { label: '付 180 灵石点一壶“忘尘露”', desc: '回满气血灵力，精力 +25，悟道 +35', cost: { stones: 180 }, effect: { healPct: 1.0, energy: 25, insight: 35, log: '一盏温茶下肚，寒意尽散，神魂通透无比！' } },
-        { label: '与掌柜对一局狐族灯谜', desc: '悟性检定（胜获百花灵酒与灵石，败损 60 灵石）', check: { stat: 'ins', base: 0.50, perPoint: 0.02 }, success: { items: [{ id: 'gift_wine', count: 1 }], stonesScale: 2.8, log: '掌柜掩口轻笑：“好巧的心思！”赠你灵酒与彩头。' }, fail: { stones: -60, log: '灯谜刁钻，你甘拜下风付了茶钱。' } },
+        { label: '与掌柜对一局狐族灯谜', desc: '悟性检定', check: { stat: 'ins', base: 0.44, perPoint: 0.02 }, success: { items: [{ id: 'gift_wine', count: 1 }], stonesScale: 3.0, log: '掌柜掩口轻笑：“好巧的心思！”赠你灵酒与彩头。' }, fail: { stones: -180, energy: -8, grantDebuff: 'debuff_muddle', isBad: true, log: '灯谜刁钻诡谲，你不仅输掉大笔茶资，还被狐烟熏得晕头转向！' } },
         { label: '拱手谢绝，继续赶路', desc: '获少量修为', effect: { expScale: 1.4, log: '回头再看，红灯笼与木屋已消失在风雪中。' } }
       ]
     },
@@ -1915,8 +1979,8 @@
       weight: 18,
       text: '断柱下压着一面布满星辰刻度的铜盘，指针疯狂旋转后突然稳稳指向你的眉心。',
       choices: [
-        { label: '滴血拨动天机指针', desc: '福缘检定（胜获造化玉×1+锦鲤福丹×1）', check: { stat: 'luck', base: 0.48, perPoint: 0.02 }, success: { setFlag: 'star_compass_1', items: [{ id: 'mat_divine_jade', count: 1 }, { id: 'pill_luck', count: 1 }], log: '星盘亮起璀璨金芒，降下造化玉与【锦鲤福丹】！' }, fail: { setFlag: 'star_compass_1', insight: 35, stonesScale: 2.2, log: '罗盘咔嚓碎裂，化作灵石与一缕天机感悟。' } },
-        { label: '稳妥拆解罗盘灵材', desc: '获大量灵石', effect: { setFlag: 'star_compass_1', stonesScale: 3.2, log: '拆下的星铜在坊市价值不菲。' } }
+        { label: '滴血拨动天机指针', desc: '福缘检定', cost: { hpPct: 0.15 }, check: { stat: 'luck', base: 0.40, perPoint: 0.02 }, success: { setFlag: 'star_compass_1', items: [{ id: 'mat_divine_jade', count: 1 }, { id: 'pill_luck', count: 1 }], log: '星盘亮起璀璨金芒，降下造化玉与【锦鲤福丹】！' }, fail: { setFlag: 'star_compass_1', hpPct: -0.28, insight: -20, grantDebuff: 'debuff_hex', isBad: true, log: '罗盘指针倒转崩裂，一股凶煞天机反噬眉心，令你心神大损！' } },
+        { label: '拆解罗盘灵材', desc: '拆解灵材', effect: { setFlag: 'star_compass_1', stonesScale: 2.8, log: '拆下的星铜在坊市价值不菲。' } }
       ]
     },
     {
@@ -1926,7 +1990,7 @@
       weight: 16,
       text: '一声苍茫悠远的鲸鸣震彻云海！一头长达千丈的云雾巨鲸自你头顶缓缓游过，尾鳍洒落漫天灵雨。',
       choices: [
-        { label: '御风追随尾流参悟大道', desc: '悟性检定（胜获海量修为与悟道+55，败损 18% 气血）', check: { stat: 'ins', base: 0.50, perPoint: 0.02 }, success: { expScale: 3.0, insight: 55, log: '云鲸之道浩瀚无垠，你恍然间摸到了九霄法则的边缘！' }, fail: { hpPct: -0.18, expScale: 1.2, log: '尾流罡风过于猛烈，将你掀翻数丈。' } },
+        { label: '御风追随尾流参悟大道', desc: '悟性检定', check: { stat: 'ins', base: 0.44, perPoint: 0.02 }, success: { expScale: 3.2, insight: 60, log: '云鲸之道浩瀚无垠，你恍然间摸到了九霄法则的边缘！' }, fail: { hpPct: -0.34, mpPct: -0.35, energy: -10, isBad: true, log: '尾流罡风过于猛烈，将你掀翻数十丈，经脉震痛难当！' } },
         { label: '抛出一袋灵石（300）结善缘', desc: '获寒髓晶×3与悟道清心丹×1', cost: { stones: 300 }, effect: { items: [{ id: 'mat_frost_crystal', count: 3 }, { id: 'pill_insight', count: 1 }], log: '云鲸欢快长鸣，回赠了三枚天外寒髓晶与灵丹！' } }
       ]
     },
@@ -1950,9 +2014,23 @@
       weight: 16,
       text: '草丛中蜷缩着一名气息奄奄的年轻散修，衣衫沾满血污，见你走近仍死死护住怀中布袋。',
       choices: [
-        { label: '渡一缕真元助其止血', desc: '损血 10%，获悟道 +20、清心灵茶与谢礼灵石', effect: { hpPct: -0.10, insight: 20, items: [{ id: 'gift_tea', count: 1 }], stonesScale: 2.0, log: '散修感激涕零，奉上灵茶与半数盘缠作谢。' } },
-        { label: '趁火打劫夺其布袋！', desc: '获随机装备，但会引来路过精英强敌截杀', effect: { randomEquip: true, triggerCombat: true, bonusMult: 1.5, log: '你刚夺下布袋，一道怒喝自林间炸响：“鼠辈休走！”' } },
-        { label: '仙途各安天命，径直离去', desc: '无得失，略增修为', effect: { expScale: 0.9, log: '你收起多余的怜悯，继续前行。' } }
+        {
+          label: '渡一缕真元助其止血',
+          outcomes: [
+            { weight: 58, hpPct: -0.10, insight: 22, items: [{ id: 'gift_tea', count: 1 }], stonesScale: 2.0, log: '散修感激涕零，奉上灵茶与半数盘缠作谢。' },
+            { weight: 27, hpPct: -0.26, stonesScale: -1.6, grantDebuff: 'debuff_qi_chaos', isBad: true, log: '你刚俯身运功，那“重伤”散修眼中凶光暴涨，反手一掌拍开你，顺走你腰间一袋灵石遁入密林！' },
+            { weight: 15, hpPct: -0.12, log: '散修喘过气后连声道谢，却囊中羞涩，道别后踉跄离去。' }
+          ]
+        },
+        {
+          label: '趁火打劫夺其布袋！',
+          outcomes: [
+            { weight: 55, randomEquip: true, triggerCombat: true, bonusMult: 1.5, log: '你刚夺下布袋，一道怒喝自林间炸响：“鼠辈休走！”' },
+            { weight: 25, stonesScale: 2.2, grantDebuff: 'debuff_hex', log: '布袋里有些灵石，只是身后传来怨毒的诅咒声，令你心头沉甸甸的。' },
+            { weight: 20, hpPct: -0.24, isBad: true, log: '刚扯开布袋，里面竟是一枚临死反扑的毒蒺藜，炸得你措手不及！' }
+          ]
+        },
+        { label: '仙途各安天命，径直离去', desc: '径直离去', effect: { log: '你收起多余的怜悯，继续前行。' } }
       ]
     },
     {
@@ -1962,9 +2040,13 @@
       weight: 14,
       text: '一名斗笠压得极低的神秘摊主拦住去路，面前摆着两只贴满禁制符箓的木匣：“不许用神识探查，买定离手！”',
       choices: [
-        { label: '豪掷 220 灵石赌紫金匣', desc: '福缘检定（胜获造化玉×1，败获青灵草×3+回气丹×2）', cost: { stones: 220 }, check: { stat: 'luck', base: 0.42, perPoint: 0.015 }, success: { items: [{ id: 'mat_divine_jade', count: 1 }], log: '启封金光四射！匣中竟躺着一枚【造化玉】！' }, fail: { items: [{ id: 'mat_spirit_herb', count: 3 }, { id: 'pill_heal_s', count: 2 }], log: '打开一看只是几株灵草与回气丹，摊主早已溜之大吉。' } },
-        { label: '稳妥 90 灵石买青木匣', desc: '稳获【悟道清心丹】×1', cost: { stones: 90 }, effect: { items: [{ id: 'pill_insight', count: 1 }], log: '货真价实，稳赚不亏！' } },
-        { label: '不贪小利，转身离开', desc: '无消耗', effect: { insight: 6, log: '你冷哼一声，识破了鬼市惯用的噱头。' } }
+        { label: '买下那只紫金封玉匣', desc: '福缘赌运', cost: { stones: 360 }, check: { stat: 'luck', base: 0.36, perPoint: 0.015 }, success: { items: [{ id: 'mat_divine_jade', count: 1 }], randomEquip: true, log: '启封金光四射！匣中竟躺着一枚【造化玉】与一件精良法器！' }, fail: { hpPct: -0.22, grantDebuff: 'debuff_hex', isBad: true, log: '掀开匣盖，里头只塞着一块涂了金粉的砖头，还喷出一口霉运黑烟！摊主早已溜之大吉。' } },
+        { label: '买下那只青木封玉匣', desc: '开启青木匣', cost: { stones: 140 }, outcomes: [
+          { weight: 50, items: [{ id: 'pill_insight', count: 1 }], log: '匣中静静躺着一枚【悟道清心丹】，倒也值回票价。' },
+          { weight: 30, items: [{ id: 'mat_spirit_herb', count: 2 }], isBad: true, log: '里面只有两株蔫巴巴的青灵草，血亏一笔。' },
+          { weight: 20, items: [{ id: 'pill_exp_m', count: 1 }], stones: 80, log: '青木匣底下竟藏着暗格，收获【聚灵丹】与 80 灵石！' }
+        ] },
+        { label: '不碰鬼市盲匣，转身离开', desc: '转身离开', effect: { log: '你冷哼一声，转身消失在夜色中。' } }
       ]
     },
     {
@@ -1995,8 +2077,12 @@
       weight: 14,
       text: '一座倒塌的丹房遗址中，半尊铜炉竟还微微发烫，炉盖缝隙里透出奇异丹香。',
       choices: [
-        { label: '注入灵力强行温养开炉', desc: '悟性检定（胜获玄灵丹×1+回气丹×2，败炸炉损 30% 气血）', check: { stat: 'ins', base: 0.48, perPoint: 0.02 }, success: { items: [{ id: 'pill_exp_l', count: 1 }, { id: 'pill_heal_s', count: 2 }], log: '炉盖轻启，丹香四溢！竟是一枚保存完好的【玄灵丹】！' }, fail: { hpPct: -0.30, items: [{ id: 'mat_beast_core', count: 1 }], log: '轰的一声炸炉！灰头土脸地从灰烬里扒出一枚内丹。' } },
-        { label: '放弃开炉，刮取炉周灵草', desc: '获青灵草 ×4 与悟道 +15', effect: { items: [{ id: 'mat_spirit_herb', count: 4 }], insight: 15, log: '落袋为安，绝不冒险。' } }
+        { label: '注入灵力强行温养开炉', desc: '悟性检定', check: { stat: 'ins', base: 0.42, perPoint: 0.018 }, success: { items: [{ id: 'pill_exp_l', count: 1 }, { id: 'pill_heal_s', count: 2 }], log: '炉盖轻启，丹香四溢！竟是一枚保存完好的【玄灵丹】！' }, fail: { hpPct: -0.38, mpPct: -0.40, grantDebuff: 'debuff_qi_chaos', isBad: true, log: '轰的一声巨响炸炉！滚烫炉渣炸得你浑身焦黑，气血翻涌，什么也没保住！' } },
+        { label: '放弃开炉，刮取炉周残渣', outcomes: [
+          { weight: 55, items: [{ id: 'mat_spirit_herb', count: 3 }], insight: 12, log: '你在炉周刮下几份可用的灵草残料，还记下些许火候痕迹。' },
+          { weight: 45, hpPct: -0.18, isBad: true, log: '残渣里竟混着未散尽的燥毒丹烟，呛得你连咳数声！' }
+        ] },
+        { label: '趁丹炉未炸，直接退出遗址', effect: { log: '你暗觉炉内火气不稳，果断转身离开。' } }
       ]
     },
 
@@ -2035,9 +2121,361 @@
       weight: 28,
       text: '顺着完整碑文的指引，你踏入一座尘封万年的冰火剑冢。祭坛中央悬浮着漫天剑影，一道苍老却极具压迫感的古灵虚影横剑而立！',
       choices: [
-        { label: '接下太古剑灵终极一战！', desc: '战精英寒渊古灵，胜获造化玉×2、九转金丹×1、随机装备与悟道+90', effect: { triggerCombatEnemy: 'en_frost_titan', elite: true, onWin: { setFlag: 'chain_stele_3', items: [{ id: 'mat_divine_jade', count: 2 }, { id: 'pill_exp_xl', count: 1 }], randomEquip: true, insight: 90, log: '【残碑问剑·终】古灵颔首化作漫天星屑，太古剑冢的最后遗赠尽归于你！' }, onLose: { log: '剑灵威压如岳，你被震出剑冢，日后仍可再来一战。' } } },
+        { label: '接下太古剑灵终极一战！', desc: '战精英寒渊古灵', effect: { triggerCombatEnemy: 'en_frost_titan', elite: true, onWin: { setFlag: 'chain_stele_3', items: [{ id: 'mat_divine_jade', count: 2 }, { id: 'pill_exp_xl', count: 1 }], randomEquip: true, insight: 90, log: '【残碑问剑·终】古灵颔首化作漫天星屑，太古剑冢的最后遗赠尽归于你！' }, onLose: { log: '剑灵威压如岳，你被震出剑冢，日后仍可再来一战。' } } },
         { label: '整顿状态后再来应战', desc: '保留终章进度', effect: { insight: 15, log: '你收敛气息，默默退出剑冢之外。' } }
+      ]
+    },
+
+    // ==================== 10 个险遇 / 诡局 / 模棱两可事件（含纯坏事件与高代价赌局） ====================
+    {
+      id: 'ev_bad_cursed_incense',
+      title: '荒庙残香',
+      weight: 16,
+      text: '密林深处掩着一座无匾破庙，供桌上插着半截仍在缓缓燃烧的暗紫线香，烟气绕梁不散，庙中神像早已面目全非。',
+      choices: [
+        {
+          label: '深吸一口残香，静坐借韵',
+          outcomes: [
+            { weight: 55, mpPct: -0.35, expScale: -0.55, grantDebuff: 'debuff_muddle', isBad: true, log: '紫烟入肺骤然化作冰冷浊气，你神魂恍惚许久，醒来时只觉修为散去一截。' },
+            { weight: 30, expScale: 2.2, insight: 18, grantBuff: true, log: '竟是前人供奉的古安神香！清烟涤荡识海，令你心境通透。' },
+            { weight: 15, hpPct: -0.25, grantDebuff: 'debuff_hex', isBad: true, log: '神像眼眶似乎闪过一点幽红，一股阴煞顺着香烟缠上了你的周身。' }
+          ]
+        },
+        {
+          label: '捻灭残香，翻找功德箱',
+          outcomes: [
+            { weight: 40, stonesScale: 2.0, log: '你在满是蛛网的箱底摸出几枚前人留下的旧灵石。' },
+            { weight: 35, hpPct: -0.22, grantDebuff: 'debuff_hex', isBad: true, log: '刚撬开箱盖便被潜伏的毒蛛咬中手背，还惹得一股霉运萦绕不去。' },
+            { weight: 25, log: '箱子里空空如也，只剩几片枯叶。' }
+          ]
+        },
+        {
+          label: '恭敬拱手，默不作声退出',
+          outcomes: [
+            { weight: 65, log: '你不敢久留，悄然退回山道。' },
+            { weight: 35, insight: 10, log: '出门时山风拂面，你暗觉凡事敬而远之亦是修行。' }
+          ]
+        }
+      ]
+    },
+    {
+      id: 'ev_bad_fake_scroll',
+      title: '地摊古卷',
+      minRealm: 1,
+      weight: 16,
+      text: '路旁槐树下，一名眼神闪烁的瘦削散修压低声音摊开三卷泛黄兽皮：“刚从古修坟里刨出来的真迹，道友识货的话随便挑！”',
+      choices: [
+        {
+          label: '买下墨迹最深的那一卷',
+          cost: { stones: 110 },
+          outcomes: [
+            { weight: 55, insight: -10, isBad: true, log: '回去细看才发现是胡乱拼凑的赝品，害你白琢磨半天还乱了心神！' },
+            { weight: 30, expScale: 2.6, insight: 22, log: '虽不是什么绝世秘籍，里面竟夹着几句颇有见地的古修批注！' },
+            { weight: 15, randomManual: true, log: '擦去表层假墨，里面竟真藏着一份货真价实的残卷！' }
+          ]
+        },
+        {
+          label: '出高价买下那卷落满灰尘的破卷',
+          cost: { stones: 240 },
+          outcomes: [
+            { weight: 45, isBad: true, stonesScale: -0.6, log: '不仅卷轴全是空白，等你回神时发现腰间又少了些散碎灵石，散修早已无影无踪！' },
+            { weight: 35, randomManual: true, insight: 15, log: '破卷内页竟封存着一道完整灵纹，这一把赌赢了！' },
+            { weight: 20, items: [{ id: 'pill_insight', count: 1 }], log: '卷轴虽无用，轴心里却滚出一枚被遗忘的【悟道清心丹】。' }
+          ]
+        },
+        {
+          label: '当场戳穿他的把戏',
+          outcomes: [
+            { weight: 45, stonesScale: 1.6, log: '瘦削散修脸色一变，慌忙丢下几块封口灵石卷起摊子就跑！' },
+            { weight: 35, hpPct: -0.24, grantDebuff: 'debuff_qi_chaos', isBad: true, log: '对方恼羞成怒甩出一把迷烟暗器，你虽避开要害仍被震伤气血！' },
+            { weight: 20, triggerCombat: true, bonusMult: 1.15, log: '散修冷笑一声吹响口哨，草丛里立刻窜出同伙拦住去路！' }
+          ]
+        },
+        {
+          label: '扫一眼便摆手离开',
+          effect: { log: '你没理会他的吆喝，径直沿着官道前行。' }
+        }
+      ]
+    },
+    {
+      id: 'ev_bad_blood_mist',
+      title: '【险遇】腥风血瘴',
+      minRealm: 2,
+      weight: 15,
+      text: '山谷间毫无征兆地涌起一片浓稠如墨的暗红瘴雾，所过之处草木瞬间枯萎，刺鼻腥气正迅速朝你席卷而来！',
+      choices: [
+        {
+          label: '强催真元，迎风硬冲出去',
+          outcomes: [
+            { weight: 55, hpPct: -0.32, mpPct: -0.35, isBad: true, log: '血瘴腐蚀极烈，你拼尽灵力冲出重围时已遍体鳞伤、真元大损。' },
+            { weight: 30, hpPct: -0.18, energy: -8, isBad: true, log: '你咬牙闯出瘴雾，虽受了些外伤，总算没被浊气入体。' },
+            { weight: 15, hpPct: -0.20, items: [{ id: 'mat_beast_core', count: 1 }], log: '冲杀途中竟顺手从枯骨旁捞起一枚未腐的妖兽内丹！' }
+          ]
+        },
+        {
+          label: '就地屏息蜷缩，等瘴雾散去',
+          outcomes: [
+            { weight: 50, energy: -14, grantDebuff: 'debuff_inner_chill', isBad: true, log: '瘴雾滞留了整整半个时辰，寒毒渗入肌理，令你筋疲力尽。' },
+            { weight: 35, hpPct: -0.22, grantDebuff: 'debuff_frail', isBad: true, log: '护体灵光在浓雾中寸寸消磨，待天色放晴时护体已然受损。' },
+            { weight: 15, energy: -6, log: '恰好一阵山风将瘴雾吹偏，你只耗费了些许精力。' }
+          ]
+        },
+        {
+          label: '引灵力逆向震散身周瘴气',
+          check: { stat: 'ins', base: 0.36, perPoint: 0.022 },
+          success: { mpPct: -0.20, expScale: 1.5, log: '你以巧劲借风势撕开一道缺口，虽耗损不少灵力，反倒对御气多了几分心得。' },
+          fail: { hpPct: -0.36, mpPct: -0.40, grantDebuff: 'debuff_qi_chaos', isBad: true, log: '灵力反而引爆了瘴气中的煞毒，你被震得连连呕血！' }
+        }
+      ]
+    },
+    {
+      id: 'ev_bad_pickpocket',
+      title: '暗巷摸金',
+      weight: 15,
+      text: '路过一处人影杂沓的荒野驿棚时，一名戴着斗笠的矮小身影与你擦肩而过。你忽然觉得腰间储物袋似乎轻了一分！',
+      choices: [
+        {
+          label: '立刻回头追截斗笠客',
+          outcomes: [
+            { weight: 40, stonesScale: 1.8, log: '你身法更快一筹，当场揪住对方衣领，不仅保住灵石还顺手搜出他藏的赃款！' },
+            { weight: 35, hpPct: -0.24, energy: -10, stonesScale: -1.4, isBad: true, log: '追入岔路才发现中了调虎离山，被几枚暗器逼退，灵石还是丢了！' },
+            { weight: 25, energy: -8, triggerCombat: true, bonusMult: 1.1, log: '对方躲无可躲，竟召唤出驯养的妖兽回身扑来！' }
+          ]
+        },
+        {
+          label: '先停步仔细清点行囊',
+          outcomes: [
+            { weight: 60, stonesScale: -1.8, isBad: true, log: '袋口果然被划开一道细缝，少了整整一袋灵石，再抬头时人影早已不见。' },
+            { weight: 25, log: '虚惊一场，只是挂绳松了半扣，灵石分毫未少。' },
+            { weight: 15, stonesScale: -0.8, grantDebuff: 'debuff_hex', isBad: true, log: '不仅丢了些灵石，袋里还被塞进一张画着怪脸的晦气符。' }
+          ]
+        },
+        {
+          label: '大喝一声震慑四周',
+          outcomes: [
+            { weight: 45, log: '周围人群一哄而散，你顺手摁住袋口，好在没让他得手。' },
+            { weight: 35, stonesScale: -1.2, insight: -6, isBad: true, log: '反而引来旁人哄笑，混乱中那贼人已拎着你的灵石溜走。' },
+            { weight: 20, stonesScale: 1.0, log: '慌乱间矮小身影撞翻了木桌，丢下一小包灵石仓皇逃窜。' }
+          ]
+        }
+      ]
+    },
+    {
+      id: 'ev_bad_heart_demon',
+      title: '【心劫】途中心魔骤起',
+      minRealm: 3,
+      weight: 14,
+      text: '正行在僻静山道上，识海深处却毫无防备地响起无数低语——旧日执念与杀伐画面如潮水翻涌，你的呼吸骤然紊乱。',
+      choices: [
+        {
+          label: '咬破舌尖，强行镇压杂念',
+          outcomes: [
+            { weight: 45, hpPct: -0.26, expScale: -0.7, isBad: true, log: '强压虽令低语暂歇，却伤了元气，刚炼化不久的修为也散去不少。' },
+            { weight: 35, hpPct: -0.18, log: '一丝血腥气令你勉强回神，冷汗早已浸透衣背。' },
+            { weight: 20, hpPct: -0.15, insight: 24, log: '在剧痛中斩断执念，你的道心竟比先前更澄澈了一分！' }
+          ]
+        },
+        {
+          label: '顺着低语去听，直面执念',
+          check: { stat: 'ins', base: 0.34, perPoint: 0.022 },
+          success: { insight: 32, expScale: 2.0, grantBuff: true, log: '你勘破虚妄，心魔化作一缕清明灵光反哺识海！' },
+          fail: { expScale: -1.1, insight: -15, grantDebuff: 'debuff_muddle', isBad: true, log: '你险些沉沦在幻象之中，待惊醒时灵台蒙尘、修为大跌！' }
+        },
+        {
+          label: '散去灵力，任由自己倦卧片刻',
+          outcomes: [
+            { weight: 55, mpPct: -0.50, energy: -10, isBad: true, log: '灵力尽散后低语才渐渐褪去，你浑身发虚，耗了不少精力才爬起身。' },
+            { weight: 30, mpPct: -0.25, grantDebuff: 'debuff_inner_chill', isBad: true, log: '山风吹透单衣，心魔虽退，寒意却趁虚侵入了经脉。' },
+            { weight: 15, mpPct: -0.20, log: '以退为进，竟出人意料地安然度过了这一劫。' }
+          ]
+        }
+      ]
+    },
+    {
+      id: 'ev_bad_poison_spring',
+      title: '碧绿异泉',
+      zones: ['zone_qingyun', 'zone_canglan', 'zone_luoxia', 'zone_chiyan'],
+      weight: 15,
+      text: '苔藓覆盖的岩窟里积着一汪澄澈得近乎诡异的碧绿泉水，水面蒸腾着甜腻幽香，四周却听不到半声虫鸣。',
+      choices: [
+        {
+          label: '掬起一捧，试着浅尝一口',
+          outcomes: [
+            { weight: 60, hpPct: -0.34, grantDebuff: 'debuff_qi_chaos', isBad: true, log: '泉水刚一入喉便化作穿肠剧毒！你扶着岩壁剧烈呕吐，气血大乱。' },
+            { weight: 25, healPct: 0.8, expScale: 2.4, boonChance: 0.30, log: '竟是稀世地乳灵泉！甘甜暖流洗髓伐毛，令你脱胎换骨！' },
+            { weight: 15, hpPct: -0.20, expScale: 1.4, log: '泉水中灵毒各半，你强行炼化，忍着剧痛换来一截修为。' }
+          ]
+        },
+        {
+          label: '取来空瓶，盛些泉水带走',
+          outcomes: [
+            { weight: 40, hpPct: -0.20, isBad: true, log: '泉水刚沾到瓶口便滋滋腐蚀，溅出的毒雾灼伤了你的手指！' },
+            { weight: 35, items: [{ id: 'pill_energy', count: 1 }], log: '虽不敢直饮，封存后却凝出一瓶堪用的【回神露】。' },
+            { weight: 25, log: '装进瓶里没多久便成了浑浊臭水，你只得倒掉。' }
+          ]
+        },
+        {
+          label: '丢块石子试探，随即离去',
+          outcomes: [
+            { weight: 70, log: '石子落水竟冒起一阵青烟，你暗暗庆幸自己没有贸然靠近。' },
+            { weight: 30, insight: 10, log: '见石子被迅速蚀穿，你又长了一分野外识毒的见识。' }
+          ]
+        }
+      ]
+    },
+    {
+      id: 'ev_bad_greedy_altar',
+      title: '【赌局】血玉古坛',
+      minRealm: 4,
+      weight: 14,
+      text: '断壁残垣中央立着一座暗红玉坛，坛面刻着一行小字：“凡欲求天外重宝者，先献灵财与精血。成则十倍奉还，败则吞噬殆尽。”',
+      choices: [
+        {
+          label: '押上重金与精血，转动玉坛',
+          cost: { stones: 420, hpPct: 0.25 },
+          check: { stat: 'luck', base: 0.34, perPoint: 0.018 },
+          success: { stones: 1100, randomEquip: true, items: [{ id: 'mat_divine_jade', count: 1 }], grantBoon: true, log: '血玉古坛轰然大亮！海量灵石、造化玉与异宝喷涌而出，一道古韵更融入你的神魂！' },
+          fail: { hpPct: -0.25, mpPct: -0.45, grantDebuff: 'debuff_hex', isBad: true, log: '玉坛发出一声刺耳狂笑，将你的灵石与精血吞得干干净净，反手降下一道恶毒厄运！' }
+        },
+        {
+          label: '仅投少量灵石试探机括',
+          cost: { stones: 120 },
+          outcomes: [
+            { weight: 65, isBad: true, log: '灵石滚入缝隙石沉大海，玉坛纹丝不动，仿佛在嘲笑你的吝啬。' },
+            { weight: 20, stones: 260, log: '玉坛轻轻一震，吐出两倍有余的灵石。' },
+            { weight: 15, hpPct: -0.28, grantDebuff: 'debuff_frail', isBad: true, log: '机括骤然反咬，一道血光抽在你的胸口！' }
+          ]
+        },
+        {
+          label: '一剑劈向玉坛底座',
+          outcomes: [
+            { weight: 50, hpPct: -0.35, mpPct: -0.30, isBad: true, log: '玉坛纹丝未损，反震之力震得你虎口崩裂、气血翻腾！' },
+            { weight: 30, triggerCombat: true, bonusMult: 1.4, log: '震动惊醒了沉睡在坛底的守坛凶灵！' },
+            { weight: 20, stonesScale: 2.5, log: '竟意外震开了暗格，滚出几袋前人输掉的灵石！' }
+          ]
+        },
+        {
+          label: '转身远离这座邪门古坛',
+          effect: { log: '你暗觉玉坛血气过重，没有留下半步。' }
+        }
+      ]
+    },
+    {
+      id: 'ev_bad_stray_sword',
+      title: '【险遇】天外流剑',
+      minRealm: 2,
+      weight: 15,
+      text: '头顶云层忽传尖锐破空声！一柄失控翻滚的无主飞剑裹挟着凌厉剑罡，正斜斜朝你所在的位置坠落而来！',
+      choices: [
+        {
+          label: '运功硬接，试图将其擒下',
+          check: { stat: 'luck', base: 0.32, perPoint: 0.02 },
+          success: { randomEquip: true, hpPct: -0.18, log: '你硬扛着剑罡反震将其死死攥住，虽震伤虎口，却白得一件不错的法器！' },
+          fail: { hpPct: -0.40, grantDebuff: 'debuff_frail', isBad: true, log: '剑威远超预料！飞剑擦肩斩碎你的护体灵光，在肩头留下一道深可见骨的血痕后轰然崩碎！' }
+        },
+        {
+          label: '急忙扑向一旁滚地闪避',
+          outcomes: [
+            { weight: 50, energy: -8, log: '你狼狈滚出数丈，飞剑轰然插在身旁炸出一个大坑，随即灵性尽失断成两截。' },
+            { weight: 30, hpPct: -0.18, stonesScale: -0.8, isBad: true, log: '虽避开剑身，飞溅的碎石仍划伤了你，储物袋也被刮掉些许灵石。' },
+            { weight: 20, energy: -6, insight: 16, log: '贴地翻滚间竟看清了那柄飞剑的发力轨迹，颇有所悟！' }
+          ]
+        },
+        {
+          label: '以术法偏折其落点',
+          outcomes: [
+            { weight: 45, mpPct: -0.30, stonesScale: 1.4, log: '你耗费灵力将飞剑引偏，事后从坑底捡起几块残余灵铁卖钱。' },
+            { weight: 35, mpPct: -0.35, hpPct: -0.22, isBad: true, log: '灵力碰撞炸开漫天剑气，反将你震退数步。' },
+            { weight: 20, mpPct: -0.20, log: '飞剑被弹向远处山林，没造成什么麻烦。' }
+          ]
+        }
+      ]
+    },
+    {
+      id: 'ev_bad_rotten_fruit',
+      title: '幽谷朱果',
+      zones: ['zone_qingyun', 'zone_luoxia', 'zone_canglan', 'zone_mine'],
+      weight: 15,
+      text: '一株扭曲枯藤上孤零零挂着三枚通体赤红的异果，表皮隐隐发黑，却散发着令人垂涎欲滴的浓烈异香。',
+      choices: [
+        {
+          label: '摘下一枚最大最红的吞服',
+          outcomes: [
+            { weight: 55, hpPct: -0.30, grantDebuff: 'debuff_inner_chill', isBad: true, log: '咬开瞬间才知内里早已腐烂生蛆！一股阴毒寒气直冲丹田！' },
+            { weight: 30, expScale: 2.5, healPct: 0.5, log: '果肉竟然甘甜无比，磅礴药力瞬间在体内化开！' },
+            { weight: 15, hpPct: -0.20, expScale: -0.5, isBad: true, log: '果毒猛烈，你不得不耗费自身修为才将其逼出体外。' }
+          ]
+        },
+        {
+          label: '只摘那枚最小的青涩果子',
+          outcomes: [
+            { weight: 45, expScale: 1.1, log: '味道酸涩无比，倒也蕴含一丝微薄灵气。' },
+            { weight: 35, hpPct: -0.14, isBad: true, log: '涩得你喉咙发紧，连吐几口酸水，气血略损。' },
+            { weight: 20, items: [{ id: 'pill_heal_s', count: 1 }], log: '虽未熟透，倒可勉强充作药引，你顺手在藤下还拾到一枚【回气丹】。' }
+          ]
+        },
+        {
+          label: '连根挖起整株枯藤',
+          outcomes: [
+            { weight: 45, triggerCombat: true, bonusMult: 1.25, log: '枯藤下竟盘踞着护果妖兽，被你一锄头惊醒！' },
+            { weight: 35, energy: -10, isBad: true, log: '挖了半天才发现根须早已朽烂成灰，白费力气。' },
+            { weight: 20, items: [{ id: 'mat_spirit_herb', count: 4 }], log: '根部竟然缠绕着四株伴生的上等青灵草！' }
+          ]
+        },
+        {
+          label: '事出反常，不摘便走',
+          effect: { log: '你暗觉果皮发黑蹊跷，头也不回地离开了山谷。' }
+        }
+      ]
+    },
+    {
+      id: 'ev_bad_mirror_trap',
+      title: '残镜窥命',
+      minRealm: 6,
+      weight: 14,
+      text: '废墟石台上斜靠着半面裂纹遍布的古铜镜，镜面灰蒙蒙的，却仿佛随时能照出你未来的吉凶祸福。',
+      choices: [
+        {
+          label: '凝视镜面，强窥一线天机',
+          cost: { hpPct: 0.12 },
+          check: { stat: 'luck', base: 0.36, perPoint: 0.02 },
+          success: { insight: 55, expScale: 2.6, items: [{ id: 'pill_luck', count: 1 }], log: '镜面闪过一幅玄奥星图，你的神魂豁然开朗，台角还凝出一枚【锦鲤福丹】！' },
+          fail: { hpPct: -0.32, insight: -25, grantDebuff: 'debuff_hex', isBad: true, log: '镜中裂纹骤然蔓延成一只血眼！天机反噬令你头晕目眩，晦气缠身！' }
+        },
+        {
+          label: '抬手一掌震碎古镜',
+          outcomes: [
+            { weight: 45, stonesScale: 2.6, items: [{ id: 'mat_frost_crystal', count: 1 }], log: '古镜碎裂，镜框夹层中滚出灵石与一枚【寒髓晶】！' },
+            { weight: 35, hpPct: -0.30, mpPct: -0.30, grantDebuff: 'debuff_muddle', isBad: true, log: '无数镜片携着迷魂残韵倒飞而出，割伤你的脸颊并震乱了识海！' },
+            { weight: 20, triggerCombat: true, bonusMult: 1.5, log: '镜中封印被打破，一道凶悍魔影咆哮着冲了出来！' }
+          ]
+        },
+        {
+          label: '扯块布盖住镜面，转身离去',
+          outcomes: [
+            { weight: 65, log: '不窥天机，亦不受其累，你从容离去。' },
+            { weight: 35, insight: 12, log: '遮镜的一瞬，你心中莫名生出一丝踏实。' }
+          ]
+        }
       ]
     }
   ];
+
+  // 放宽 NPC 初遇区域至相邻灵域，避免因自动切区错过红尘故人
+  const NPC_MEET_PATCH = {
+    ev_meet_su: { zones: ['zone_qingyun', 'zone_canglan'] },
+    ev_meet_lu: { zones: ['zone_qingyun', 'zone_canglan'] },
+    ev_meet_shen: { zones: ['zone_luoxia', 'zone_chiyan'] },
+    ev_meet_yun: { zones: ['zone_luoxia', 'zone_chiyan', 'zone_mine', 'zone_thunder'] },
+    ev_meet_xiao: { zones: ['zone_chiyan', 'zone_luoxia', 'zone_mine'], minRealm: 3 },
+    ev_meet_tie: { zones: ['zone_mine', 'zone_chiyan'] },
+    ev_meet_bai: { zones: ['zone_mine', 'zone_frost', 'zone_qingqiu'] },
+    ev_meet_gu: { zones: ['zone_mine', 'zone_frost', 'zone_thunder'], minRealm: 6 }
+  };
+  Data.EVENTS.forEach((ev) => {
+    const patch = NPC_MEET_PATCH[ev.id];
+    if (!patch) return;
+    if (patch.zones) ev.zones = patch.zones;
+    if (patch.minRealm !== undefined) ev.minRealm = patch.minRealm;
+  });
 })(typeof window !== 'undefined' ? window : globalThis);

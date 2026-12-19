@@ -31,7 +31,7 @@
   Engine.tryAutoSwitchZone = function (state) {
     if (!state || !state.idle || !state.player) return { switched: false, reason: 'invalid' };
     if (state.settings && state.settings.autoSwitchZone === false) return { switched: false, reason: 'disabled' };
-    if (state.activeEvent || state.activeDungeon || state.activeExpedition) return { switched: false, reason: 'busy' };
+    if (state.activeEvent || state.activeDungeon || (state.journey && state.journey.open)) return { switched: false, reason: 'busy' };
     const p = state.player;
     const idle = state.idle;
     const zones = Data.ZONES || [];
@@ -40,8 +40,10 @@
     const curZone = zones[curIdx];
     const soften = Boolean(Engine.hasAtlas && Engine.hasAtlas(state, 'at_decay'));
     const curEff = Engine.getZoneEfficiency(p.realmIndex, curZone, soften);
-    // 仅在当前区域收益开始下降（< 100%）时切往下一级
-    if (curEff >= 1) return { switched: false, reason: 'full_eff' };
+    // 只要当前收益已降至 100% 或以下（即非增益期/开始衰减），就积极向上试探；
+    // 打不过镇守或新区域连败 3 次会被记入 failed/blocked 并退回，待战力提升（resetIdleRetreat）后再试
+    if (curEff > 1) return { switched: false, reason: 'bonus_eff' };
+    if (idle.retreated) return { switched: false, reason: 'retreated' };
 
     const blocked = idle.autoBlockedZones || (idle.autoBlockedZones = {});
     const failed = idle.autoGuardFailed || (idle.autoGuardFailed = {});
@@ -50,15 +52,14 @@
 
     for (let i = curIdx + 1; i < zones.length; i++) {
       const z = zones[i];
-      if (p.realmIndex < (z.reqRealm || 0)) break;
       if (blocked[z.id]) break;
+      const isOverRealm = (p.realmIndex || 0) < (z.reqRealm || 0);
       if (Engine.isZoneCleared(state, z.id)) {
         bestTarget = z;
-        if (Engine.getZoneEfficiency(p.realmIndex, z, soften) >= 1) break;
         continue;
       }
       if (failed[z.id]) break;
-      // 尚未开荒：静默执行一次叩关试炼（不损气血，单次最多尝试 1 关）
+      // 尚未开荒：静默执行一次叩关试炼（不损气血，允许越级挑战，单次最多尝试 1 关）
       const guardian = Engine.buildZoneGuardian(z);
       if (!guardian) break;
       const res = Engine.resolveCombat(state, null, { enemyObj: guardian, isSpar: true, silent: true, maxRounds: 32 });
@@ -71,23 +72,27 @@
         Engine.grantExp(state, guardian.exp);
         bestTarget = z;
         clearedGuardian = z;
+        const tag = isOverRealm ? '【自动越级叩关】' : '【自动叩关】';
         Engine.addLog(
           state,
           'break',
-          `【自动叩关】当前【${curZone.name}】收益已衰减（${Math.round(curEff * 100)}%），自动击败【${guardian.name}】（${res.rounds}合）并推进至【${z.name}】！获灵石 +${firstStones}、悟道 +${firstInsight}、修为 +${guardian.exp}。`
+          `${tag}自动击败【${guardian.name}】（${res.rounds}合）并推进至【${z.name}】${isOverRealm ? '（越级开荒！）' : ''}！获灵石 +${firstStones}、悟道 +${firstInsight}、修为 +${guardian.exp}。`
         );
       } else {
         failed[z.id] = Date.now();
+        const tag = isOverRealm ? '【越级试探】' : '【自动叩关】';
+        const reason = curEff < 1 ? `当前【${curZone.name}】收益已衰减（${Math.round(curEff * 100)}%），` : '';
         Engine.addLog(
           state,
           'combat',
-          `【自动切区】当前【${curZone.name}】收益已衰减，但暂未能击败【${z.name}】镇守（造伤 ${res.totalDealt}/${guardian.hp}），继续留在此处历练，战力提升后将再次尝试。`
+          `${tag}${reason}暂未能击败【${z.name}】镇守（造伤 ${res.totalDealt}/${guardian.hp}），继续留在【${curZone.name}】历练，战力提升后将再次尝试。`
         );
       }
       break;
     }
 
     if (bestTarget && bestTarget.id !== curZone.id) {
+      const isOverRealm = (p.realmIndex || 0) < (bestTarget.reqRealm || 0);
       idle.zoneId = bestTarget.id;
       idle.consecLosses = 0;
       idle.retreated = false;
@@ -96,10 +101,10 @@
         Engine.addLog(
           state,
           'system',
-          `【自动切区】当前【${curZone.name}】收益已衰减（${Math.round(curEff * 100)}%），自动御风前往【${bestTarget.name}】（灵气倍率 ×${bestTarget.cultMult}）。`
+          `【自动推进】已自动御风前往【${bestTarget.name}】（灵气倍率 ×${bestTarget.cultMult}${isOverRealm ? ' · 越级挂机' : ''}）；若连败 ${MAX_CONSEC_LOSSES} 次将自动退回。`
         );
       }
-      return { switched: true, zone: bestTarget, clearedGuardian };
+      return { switched: true, zone: bestTarget, clearedGuardian, isOverRealm };
     }
     return { switched: false, reason: 'blocked_or_failed' };
   };
@@ -162,8 +167,8 @@
       return;
     }
 
-    // 若正处于未结束的事件/副本/连环历练，暂停自动战斗与闭关
-    if (state.activeEvent || state.activeDungeon || state.activeExpedition) {
+    // 若正处于未结束的事件/副本/漫行历练，暂停自动战斗与闭关
+    if (state.activeEvent || state.activeDungeon || (state.journey && state.journey.open)) {
       return;
     }
 
@@ -420,14 +425,15 @@
         const e = Data.ENEMIES[Utils.pick(zone.enemies)];
         for (const d of e.drops || []) {
           if (Utils.chance(d.chance * c.dropMult * 0.70 * zEff)) {
-            const added = Engine.addItem(state, d.id, 1);
-            if (Array.isArray(added) && added[0] && Engine.shouldAutoSellGear && Engine.shouldAutoSellGear(state, added[0])) {
-              state.gearBag = state.gearBag.filter((x) => x.uid !== added[0].uid);
-              const val = (Data.ITEMS[d.id] && Data.ITEMS[d.id].sell) || 10;
-              p.stones += val;
-              offlineAutoSold++;
-              offlineAutoStones += val;
+            const dr = Engine.addDropItem ? Engine.addDropItem(state, d.id, 1) : null;
+            if (dr) {
+              offlineAutoSold += dr.autoSoldCount;
+              offlineAutoStones += dr.autoSoldStones;
+              if (dr.keptGear.length > 0 || dr.keptQty > 0) {
+                itemsFound[d.id] = (itemsFound[d.id] || 0) + (dr.keptGear.length || dr.keptQty);
+              }
             } else {
+              Engine.addItem(state, d.id, 1);
               itemsFound[d.id] = (itemsFound[d.id] || 0) + 1;
             }
           }

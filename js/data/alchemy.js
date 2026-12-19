@@ -68,8 +68,12 @@
     }
   ];
 
+  Data.SECT_TASK_MAX = 3;
+  Data.SECT_TASK_RECOVER_MS = 5 * 60 * 1000; // 每 5 分钟恢复 1 枚巡山令（最多存 3 枚）
+  Data.SECT_TASK_ENERGY = 12;
+
   Data.SECT_SHOP = [
-    { id: 'ss_energy', itemId: 'pill_energy', qty: 2, cost: 30 },
+    { id: 'ss_energy', itemId: 'pill_energy', qty: 1, cost: 45 },
     { id: 'ss_insight', itemId: 'pill_insight', qty: 1, cost: 45 },
     { id: 'ss_exp_l', itemId: 'pill_exp_l', qty: 1, cost: 160 },
     { id: 'ss_qi', itemId: 'pill_qi_break', qty: 1, cost: 75 },
@@ -80,6 +84,38 @@
     { id: 'ss_luck', itemId: 'pill_luck', qty: 1, cost: 220 },
     { id: 'ss_divine', itemId: 'mat_divine_jade', qty: 1, cost: 110 }
   ];
+
+  // 各宗门藏经阁传承（仅提供凡品/灵品流派入门与进阶功法，高贡献兑换；玄品/地品顶级功法绝不在此出售）
+  Data.SECT_MANUALS = {
+    sect_qingyun: [
+      { id: 'sm_qy_sword', itemId: 'book_basic_sword', qty: 1, cost: 180, reqRank: 0 },
+      { id: 'sm_qy_xin', itemId: 'book_qingyun_xin', qty: 1, cost: 420, reqRank: 1 },
+      { id: 'sm_qy_luoxia', itemId: 'book_luoxia_sword', qty: 1, cost: 460, reqRank: 1 }
+    ],
+    sect_thunder: [
+      { id: 'sm_th_palm', itemId: 'book_palm_thunder', qty: 1, cost: 180, reqRank: 0 },
+      { id: 'sm_th_step', itemId: 'book_basic_step', qty: 1, cost: 180, reqRank: 0 },
+      { id: 'sm_th_xin', itemId: 'book_zixiao_xin', qty: 1, cost: 460, reqRank: 1 }
+    ],
+    sect_crimson: [
+      { id: 'sm_cr_flame', itemId: 'book_flame_art', qty: 1, cost: 180, reqRank: 0 },
+      { id: 'sm_cr_fist', itemId: 'book_quake_fist', qty: 1, cost: 420, reqRank: 1 },
+      { id: 'sm_cr_blood', itemId: 'book_blood_blade', qty: 1, cost: 480, reqRank: 1 }
+    ],
+    sect_ice: [
+      { id: 'sm_ic_art', itemId: 'book_ice_art', qty: 1, cost: 180, reqRank: 0 },
+      { id: 'sm_ic_nova', itemId: 'book_frost_nova', qty: 1, cost: 440, reqRank: 1 },
+      { id: 'sm_ic_cloth', itemId: 'book_iron_cloth', qty: 1, cost: 440, reqRank: 1 }
+    ],
+    sect_fox: [
+      { id: 'sm_fx_poison', itemId: 'book_poison_art', qty: 1, cost: 180, reqRank: 0 },
+      { id: 'sm_fx_xin', itemId: 'book_qingyun_xin', qty: 1, cost: 420, reqRank: 1 },
+      { id: 'sm_fx_lotus', itemId: 'book_jade_lotus', qty: 1, cost: 420, reqRank: 1 }
+    ]
+  };
+  Data.getSectManuals = function (sectId) {
+    return (Data.SECT_MANUALS && Data.SECT_MANUALS[sectId]) || [];
+  };
 
   Data.SECT_RANKS = [
     { rank: 0, name: '外门弟子', reqTotal: 0, reqRealm: 0, bonusMult: 1.0, stipendMult: 1.0 },
@@ -126,9 +162,9 @@
 
   Data.RARITY_ORDER = ['common', 'spirit', 'mystic', 'earth'];
   Data.UPGRADE_GEAR_COST = {
-    common: { stones: 120, matId: 'mat_spirit_herb', matQty: 3 },
-    spirit: { stones: 480, matId: 'mat_beast_core', matQty: 4 },
-    mystic: { stones: 1600, matId: 'mat_frost_crystal', matQty: 5 }
+    common: { stones: 260, matId: 'mat_spirit_herb', matQty: 3 },
+    spirit: { stones: 1200, matId: 'mat_beast_core', matQty: 4 },
+    mystic: { stones: 4800, matId: 'mat_frost_crystal', matQty: 5 }
   };
 
   /**
@@ -157,9 +193,9 @@
    * 洞府三建筑（灵石永久出口）
    */
   Data.ESTATE_BUILDINGS = [
-    { id: 'gather', name: '聚灵阵', maxLevel: 20, baseCost: 90, desc: '每级永久提升闭关修为倍率 +10%。' },
-    { id: 'cushion', name: '悟道蒲团', maxLevel: 20, baseCost: 110, desc: '每级永久提升闭关悟道产出 +10%。' },
-    { id: 'garden', name: '药园灵田', maxLevel: 20, baseCost: 100, desc: '每 60 秒自动产出青灵草；≥5级偶产内丹，≥10级偶产寒髓晶。' }
+    { id: 'gather', name: '聚灵阵', maxLevel: 20, baseCost: 140, desc: '每级永久提升闭关修为倍率 +10%。' },
+    { id: 'cushion', name: '悟道蒲团', maxLevel: 20, baseCost: 180, desc: '每级永久提升闭关悟道产出 +10%。' },
+    { id: 'garden', name: '药园灵田', maxLevel: 20, baseCost: 160, desc: '每 60 秒自动产出青灵草；≥5级偶产内丹，≥10级偶产寒髓晶。' }
   ];
 
   /**

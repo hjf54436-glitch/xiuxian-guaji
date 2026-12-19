@@ -11,7 +11,14 @@
     Engine.applyOfflineProgress(state);
   }
   XT.state = state;
-  if (Engine.Audio) Engine.Audio.init(state.settings);
+  if (Engine.Audio) {
+    Engine.Audio.init(state.settings);
+    if (Engine.Audio.setOnTrackChange) {
+      Engine.Audio.setOnTrackChange(() => {
+        if (UI && UI.renderTop) UI.renderTop(state);
+      });
+    }
+  }
 
   function sfx(name) {
     if (Engine.Audio) Engine.Audio.play(name);
@@ -20,43 +27,49 @@
   function syncAudioMood() {
     if (!Engine.Audio) return;
     const pref = state.settings.bgmTrack || 'auto';
+    if (pref === 'shuffle') {
+      Engine.Audio.setPlaylist('all', Engine.Audio.TRACK_LIST.map((t) => t.id));
+      return;
+    }
     if (pref !== 'auto') {
       Engine.Audio.setTrack(pref);
       return;
     }
+    const setPl = (key, ids) => {
+      if (Engine.Audio.setPlaylist) Engine.Audio.setPlaylist(key, ids);
+      else Engine.Audio.setTrack(ids[0]);
+    };
     if (state.activeCg) {
-      if (state.activeCg.kind === 'bond') { Engine.Audio.setTrack('bond'); return; }
-      if (state.activeCg.kind === 'reincarnation') { Engine.Audio.setTrack('reincarnation'); return; }
-      if (state.activeCg.kind === 'ascension' || state.activeCg.kind === 'story') { Engine.Audio.setTrack('sky'); return; }
+      if (state.activeCg.kind === 'bond') { setPl('bond', ['bond', 'lantern', 'bamboo']); return; }
+      if (state.activeCg.kind === 'reincarnation') { setPl('reincarnation', ['reincarnation', 'dusk', 'star']); return; }
+      if (state.activeCg.kind === 'ascension' || state.activeCg.kind === 'story') { setPl('sky', ['sky', 'jianghu', 'calm']); return; }
     }
     if (state.activeDungeon) {
       const isBossRoom = state.activeDungeon.room && state.activeDungeon.room.type === 'boss';
-      Engine.Audio.setTrack(isBossRoom ? 'boss' : 'battle');
+      setPl(isBossRoom ? 'boss' : 'battle', isBossRoom ? ['boss', 'battle'] : ['battle', 'jianghu', 'boss']);
       return;
     }
     if ((state.tribulation || 0) >= 3 && state.idle.enabled && state.idle.mode === 'hunt') {
-      Engine.Audio.setTrack('boss');
+      setPl('boss', ['boss', 'battle', 'jianghu']);
       return;
     }
     const zone = XT.Data.getZone(state.idle.zoneId);
     if (zone.id === 'zone_star') {
-      Engine.Audio.setTrack('star');
+      setPl('star', ['star', 'mystic', 'reincarnation']);
       return;
     }
-    if (state.idle.enabled && state.idle.mode === 'cultivate') {
-      if (zone.domainId === 'dom_sky') Engine.Audio.setTrack('sky');
-      else if (zone.domainId === 'dom_north' || zone.domainId === 'dom_mine') Engine.Audio.setTrack('mystic');
-      else Engine.Audio.setTrack('calm');
-      return;
-    }
-    const map = {
-      dom_east: 'east',
-      dom_dusk: 'dusk',
-      dom_mine: 'mystic',
-      dom_north: 'mystic',
-      dom_sky: 'sky'
+    // 主界面 / 闭关 / 挂机均采用多曲古风歌单自动轮播（同一歌单内播完一首自动换下一首，不会单曲循环）
+    const domainPools = {
+      dom_east: ['calm', 'bamboo', 'east', 'courtyard', 'lantern', 'jianghu'],
+      dom_dusk: ['dusk', 'jianghu', 'lantern', 'courtyard', 'calm'],
+      dom_mine: ['mystic', 'lantern', 'dusk', 'star'],
+      dom_north: ['mystic', 'star', 'lantern', 'dusk'],
+      dom_sky: ['sky', 'jianghu', 'calm', 'star', 'bamboo']
     };
-    Engine.Audio.setTrack(map[zone.domainId] || 'calm');
+    const poolKey = (state.idle.enabled && state.idle.mode === 'cultivate' && zone.domainId === 'dom_east')
+      ? 'main'
+      : (zone.domainId || 'main');
+    setPl(poolKey, domainPools[zone.domainId] || domainPools.dom_east);
   }
 
   function saveQuiet() {
@@ -112,6 +125,7 @@
         if (el.dataset.rarity === 'common') state.settings.autoSellCommon = Boolean(el.checked);
         if (el.dataset.rarity === 'spirit') state.settings.autoSellSpirit = Boolean(el.checked);
         if (el.dataset.rarity === 'mystic') state.settings.autoSellMystic = Boolean(el.checked);
+        if (el.dataset.rarity === 'earth') state.settings.autoSellEarth = Boolean(el.checked);
         break;
       case 'set-dungeon-mods':
         state.settings.dungeonModCount = Math.max(0, Math.min(3, Number(el.value) || 0));
@@ -130,7 +144,10 @@
         break;
       case 'divine-gear':
         res = Engine.Actions.divineGear(state, el.dataset.uid);
-        if (res && res.ok) { sfx('epiphany'); UI.toast('造化祝福完成，词条数值已刷新！'); }
+        if (res && res.ok) {
+          sfx(res.resonance ? 'break' : 'epiphany');
+          UI.toast(res.resonance ? '✦器灵共鸣！造化祝福未耗器韵！' : '造化祝福完成，词条数值已刷新！');
+        }
         break;
       case 'challenge-tower':
         res = Engine.Actions.challengeTower(state);
@@ -191,6 +208,15 @@
       case 'toggle-keep-t1':
         state.settings.keepT1OnSell = Boolean(el.checked);
         break;
+      case 'toggle-keep-unlearned-books':
+        state.settings.keepUnlearnedBooks = Boolean(el.checked);
+        break;
+      case 'toggle-auto-sell-dup-books':
+        state.settings.autoSellDupBooks = Boolean(el.checked);
+        break;
+      case 'set-hide-low-skills':
+        state.settings.hideLowSkills = el.value || 'none';
+        break;
       case 'toggle-hide-owned':
         state.settings.hideOwnedShop = Boolean(el.checked);
         break;
@@ -219,52 +245,50 @@
         if (res && res.ok) { sfx('click'); syncAudioMood(); }
         break;
       case 'explore':
+      case 'journey-next':
         state.lastBattleReport = null;
         res = Engine.Actions.explore(state, { autoPauseIdle: true });
         if (res && res.ok) {
           sfx('event');
           syncAudioMood();
           focusCenterOnMobile();
-          if (res.pausedIdle) UI.toast('已自动暂停托管，启程连环历练（4幕）');
+          if (res.pausedIdle) UI.toast('已自动暂停托管，启程随缘漫行');
         }
         break;
       case 'event-choice':
         res = Engine.Actions.chooseEventOption(state, Number(el.dataset.index));
         if (res && res.ok) {
-          sfx((res.summary && (res.summary.boon || res.summary.buff)) ? 'epiphany' : 'click');
+          sfx((res.summary && (res.summary.boon || res.summary.buff)) || res.milestone ? 'epiphany' : 'click');
           if (res.summary && res.summary.boon) UI.toast(`✦ 觉醒本世道痕【${res.summary.boon.name}】！`);
           else if (res.summary && res.summary.buff) UI.toast(`✦ 获得灵佑【${res.summary.buff.name}】！`);
-          if (res.expedition && res.expedition.phase === 'done' && res.expedition.completionBonus && res.expedition.completionBonus.boonName) {
-            UI.toast(`★ 远行圆满！觉醒道痕【${res.expedition.completionBonus.boonName}】`);
+          else if (res.clueGain) UI.toast(`✦ 听闻主线线索（${res.clueGain.cur}/${res.clueGain.needed}）`);
+          if (res.milestone && res.milestone.boonName) {
+            UI.toast(`★ 行万里路·顿悟！觉醒道痕【${res.milestone.boonName}】`);
           }
         }
         break;
-      case 'expedition-next':
-        res = Engine.Actions.nextExpeditionStep(state);
-        if (res && res.ok) { sfx('event'); focusCenterOnMobile(); }
-        break;
-      case 'expedition-end':
-        res = Engine.Actions.endExpedition(state);
+      case 'journey-end':
+        res = Engine.Actions.endJourney(state);
         if (res && res.ok) { sfx('click'); }
         break;
-      case 'expedition-resume-idle':
-        res = Engine.Actions.endExpedition(state, { resumeIdle: true });
-        if (res && res.ok) { sfx('click'); syncAudioMood(); UI.toast('已结束历练并恢复全自动托管'); }
+      case 'journey-resume-idle':
+        res = Engine.Actions.endJourney(state, { resumeIdle: true });
+        if (res && res.ok) { sfx('click'); syncAudioMood(); UI.toast('已结束漫行并恢复全自动托管'); }
         break;
       case 'expedition-use-energy':
         res = Engine.Actions.useItem(state, 'pill_energy');
         if (res && res.ok) { sfx('heal'); UI.toast('已饮用【回神露】，精力恢复 +32'); }
         break;
-      case 'expedition-focus':
+      case 'journey-focus':
         focusCenterOnMobile();
         break;
       case 'quest-go':
-        res = Engine.Actions.goToMainQuest(state);
+        res = Engine.Actions.goToQuestZone(state);
         if (res && res.ok) {
           sfx('event');
           syncAudioMood();
           focusCenterOnMobile();
-          UI.toast('已前往主线区域，推进剧情！');
+          UI.toast('已抵达目标灵域，开始漫行！');
         } else if (res && res.needGuardian && res.zoneId) {
           UI.currentTab = 'idle';
           document.querySelectorAll('#main-tabs .tab').forEach((t) => t.classList.toggle('active', t.dataset.tab === 'idle'));
@@ -297,6 +321,16 @@
         break;
       case 'equip-skill':
         Engine.Actions.equipSkill(state, el.dataset.skill);
+        break;
+      case 'archive-skill':
+        res = Engine.Actions.toggleArchiveSkill(state, el.dataset.skill);
+        if (res && res.ok) {
+          sfx('click');
+          UI.toast(res.archived ? `已归藏【${res.skill.name}】（保留已学记录，不重复掉落）` : `已取出【${res.skill.name}】`);
+        }
+        break;
+      case 'toggle-archived-skills':
+        UI.showArchivedSkills = !UI.showArchivedSkills;
         break;
       case 'upgrade-skill':
         res = Engine.Actions.upgradeSkill(state, el.dataset.skill);
@@ -384,6 +418,7 @@
         const tm = document.getElementById('talent-modal');
         if (tm) {
           UI.selectedTalentId = UI.selectedTalentId || 't_start';
+          UI._talentSvgBuiltKey = '';
           tm.classList.remove('hidden');
           UI.renderTalentModal(state, UI.selectedTalentId);
         }
@@ -391,24 +426,68 @@
       }
       case 'unlock-talent':
         res = Engine.Actions.unlockTalent(state, el.dataset.talent);
-        if (res && res.ok) { sfx('epiphany'); UI.toast(`已点亮【${res.node.name}】`); }
+        if (res && res.ok) {
+          UI.lastUnlockedTalentId = el.dataset.talent;
+          sfx(res.node && res.node.kind === 'keystone' ? 'break' : 'epiphany');
+          UI.toast(`已点亮【${res.node.name}】（-${res.cost || 1}点）`);
+        }
         UI.renderAll(state);
         UI.renderTalentModal(state, el.dataset.talent);
         saveQuiet();
         return;
       case 'reset-talents':
-        if (!global.confirm('确定重塑《万象道图》并返还所有已点天赋点吗？')) return;
+        if (!global.confirm('确定重塑《万象道图》并返还所有已消耗天赋点吗？')) return;
         res = Engine.Actions.resetTalents(state);
         if (res && res.ok) UI.toast(`已返还 ${res.refunded} 点天赋点`);
         UI.selectedTalentId = 't_start';
+        UI._talentSvgBuiltKey = '';
         UI.renderAll(state);
         UI.renderTalentModal(state, 't_start');
         saveQuiet();
         return;
       case 'filter-talent-branch': {
         const bk = el.dataset.branch;
-        UI.talentBranchFilter = UI.talentBranchFilter === bk ? null : bk;
-        UI.renderTalentModal(state);
+        if (bk === 'core') {
+          UI.talentZoomMode = false;
+          UI.talentBranchFilter = null;
+          sfx('dial_zoom');
+          if (UI.applyTalentTransform) UI.applyTalentTransform();
+          return;
+        }
+        const sectors = UI.TALENT_SECTORS || [];
+        const idx = sectors.findIndex((s) => s.id === bk);
+        if (idx >= 0) {
+          const targetAng = sectors[idx].angle;
+          const facing = ((-(UI.talentRotDeg || 0)) % 360 + 360) % 360;
+          const diff = UI.talentAngleDiff ? UI.talentAngleDiff(facing, targetAng) : 999;
+          const alreadyFocused = UI.talentZoomMode && diff <= 8;
+          if (alreadyFocused) {
+            UI.talentZoomMode = false;
+            UI.talentBranchFilter = null;
+            sfx('dial_zoom');
+            if (UI.applyTalentTransform) UI.applyTalentTransform();
+          } else {
+            if (!UI.talentZoomMode) {
+              UI.talentZoomMode = true;
+              sfx('dial_zoom');
+            }
+            if (UI.rotateTalentToAngle) UI.rotateTalentToAngle(targetAng);
+          }
+        } else {
+          UI.talentBranchFilter = UI.talentBranchFilter === bk ? null : bk;
+          if (UI.applyTalentTransform) UI.applyTalentTransform();
+        }
+        return;
+      }
+      case 'talent-rotate': {
+        const dir = Number(el.dataset.dir) || 1;
+        if (UI.rotateTalentBy) UI.rotateTalentBy(dir * 15);
+        return;
+      }
+      case 'talent-toggle-zoom': {
+        UI.talentZoomMode = !UI.talentZoomMode;
+        sfx('dial_zoom');
+        if (UI.applyTalentTransform) UI.applyTalentTransform();
         return;
       }
       case 'test-dummy':
@@ -422,13 +501,32 @@
       case 'reforge-gear': {
         const mode = el.dataset.mode || 'all';
         res = Engine.Actions.reforgeGear(state, el.dataset.uid, mode);
-        if (res && res.ok) { sfx('equip'); UI.toast(`${mode === 'prefix' ? '前缀' : mode === 'suffix' ? '后缀' : '全部'}洗练完成（-${res.cost}）`); }
+        if (res && res.ok) {
+          sfx(res.resonance ? 'break' : 'equip');
+          const lbl = mode === 'prefix' ? '前缀' : mode === 'suffix' ? '后缀' : '全部';
+          UI.toast(res.resonance ? `✦器灵共鸣！${lbl}洗练未耗器韵` : `${lbl}洗练完成（-${res.cost}灵石，余器韵 ${res.spiritPot}）`);
+        }
         break;
       }
       case 'augment-gear':
         res = Engine.Actions.augmentGear(state, el.dataset.uid);
-        if (res && res.ok) { sfx('epiphany'); UI.toast(`增幅成功！获得 T${res.added.tier} 词条`); }
+        if (res && res.ok) {
+          sfx(res.resonance ? 'break' : 'epiphany');
+          UI.toast(res.resonance ? `✦器灵共鸣！增幅 T${res.added.tier} 且未耗器韵` : `增幅成功！获得 T${res.added.tier} 词条`);
+        }
         break;
+      case 'temper-gear': {
+        const tg = Engine.getGear(state, el.dataset.uid);
+        if (!tg) return;
+        const ok = global.confirm(`确定对【${Engine.getGearDisplayName(tg)}】引天雷「兵解淬火」吗？\n每件法器仅限 1 次，完成后彻底定型（不可再洗练、升阶或融合）：\n· 30% 大吉：凝结天劫铭文或词条升为 T0 超阶\n· 30% 吉：全部词条数值 +12%\n· 22% 平：无变化定型\n· 18% 凶：随机一条词条 -25%`);
+        if (!ok) return;
+        res = Engine.Actions.temperGear(state, el.dataset.uid);
+        if (res && res.ok) {
+          sfx(res.outcomeKind === 'jackpot' ? 'break' : res.outcomeKind === 'good' ? 'epiphany' : res.outcomeKind === 'bad' ? 'hit' : 'click');
+          UI.toast(`⚡淬火结果：${res.detail}`);
+        }
+        break;
+      }
       case 'lock-affix':
         Engine.Actions.toggleLockAffix(state, el.dataset.uid, el.dataset.affix);
         sfx('lock');
@@ -495,12 +593,118 @@
       case 'bag-filter':
         UI.bagFilter = el.dataset.slot || 'all';
         break;
+      case 'bag-affix-filter':
+        UI.bagAffixFilter = el.value || 'all';
+        break;
+      case 'bag-affix-chip': {
+        const stKey = el.dataset.stat || 'all';
+        UI.bagAffixFilter = UI.bagAffixFilter === stKey ? 'all' : stKey;
+        break;
+      }
+      case 'bag-sort':
+        UI.bagSort = el.value || 'fit';
+        break;
+      case 'toggle-bag-only-rec':
+        UI.bagOnlyRec = !UI.bagOnlyRec;
+        break;
+      case 'toggle-build-guide':
+        UI.showBuildGuide = !UI.showBuildGuide;
+        break;
+      case 'toggle-loot-filter':
+        UI.showLootFilter = !UI.showLootFilter;
+        break;
+      case 'toggle-craft-help':
+        UI.showCraftHelp = !UI.showCraftHelp;
+        break;
+      case 'open-craft':
+        if (el.dataset.uid && Engine.getGear(state, el.dataset.uid)) {
+          UI.craftModalUid = el.dataset.uid;
+          sfx('click');
+          UI.renderCraftModal(state);
+        }
+        return;
+      case 'send-to-fuse': {
+        const uid = el.dataset.uid;
+        if (uid && Engine.getGear(state, uid)) {
+          UI.craftModalUid = null;
+          const cm = document.getElementById('craft-modal');
+          if (cm) cm.classList.add('hidden');
+          UI.currentTab = 'bag';
+          UI.bagSubTab = 'fuse';
+          UI.fuseA = uid;
+          UI.fuseB = '';
+          sfx('click');
+          UI.toast('已带入器炉作为主胚 A，请选择同部位副胚 B');
+        }
+        break;
+      }
+      case 'equip-recommended':
+        res = Engine.Actions.equipRecommendedGear(state);
+        if (res && res.ok) { sfx('equip'); UI.toast(`已一键换装 ${res.count} 件推荐装备`); }
+        break;
+      case 'sim-gear': {
+        const g = Engine.getGear(state, el.dataset.uid);
+        if (g && Engine.simGearVsEquipped) {
+          const sr = Engine.simGearVsEquipped(state, g, 6);
+          if (sr) {
+            UI.gearSimCache = UI.gearSimCache || {};
+            const sk = `${Engine.getBuildStateSig(state)}|${Engine.getGearAffixSig(g)}`;
+            UI.gearSimCache[sk] = sr;
+            sfx('click');
+            UI.toast(`试算(${sr.runs}场)：胜率 ${sr.baseWin}%→${sr.newWin}% · DPS ${sr.dpsPct >= 0 ? '+' : ''}${sr.dpsPct}%`);
+          }
+        }
+        break;
+      }
+      case 'sim-recommended': {
+        if (Engine.getRecommendedGear && Engine.simGearVsEquipped) {
+          const rec = Engine.getRecommendedGear(state, null, 'combat');
+          if (!rec.list.length) {
+            UI.toast('当前暂无推荐更换的装备');
+          } else {
+            UI.gearSimCache = UI.gearSimCache || {};
+            const sig = Engine.getBuildStateSig(state);
+            let better = 0;
+            rec.list.forEach((item) => {
+              const sr = Engine.simGearVsEquipped(state, item.gear, 6);
+              if (sr) {
+                UI.gearSimCache[`${sig}|${Engine.getGearAffixSig(item.gear)}`] = sr;
+                if (sr.winDiff > 0 || (sr.winDiff === 0 && sr.dpsPct > 0)) better++;
+              }
+            });
+            sfx('click');
+            UI.toast(`已完成 ${rec.list.length} 件推荐装备的 6 场实战验证（${better} 件确认提升）`);
+          }
+        }
+        break;
+      }
+      case 'book-filter':
+        UI.bookFilter = el.dataset.kind || 'all';
+        break;
       case 'sell-rarity':
         res = Engine.Actions.sellByRarity(state, el.dataset.rarity);
         if (res && res.ok) UI.toast(`售出 ${res.count} 件，获灵石 +${res.total}`);
         break;
+      case 'set-sell-gear-rarity':
+        UI.bagSellGearRarity = el.value || 'spirit';
+        break;
+      case 'sell-gear-selected': {
+        const targetR = UI.bagSellGearRarity || 'spirit';
+        if (targetR === 'earth' && !global.confirm('确定一键清理【地品(金)及以下】所有未锁定/未受保护的备用装备吗？')) return;
+        res = Engine.Actions.sellByRarity(state, targetR, true);
+        if (res && res.ok) { sfx('loot'); UI.toast(`清理 ${res.count} 件装备，获灵石 +${res.total}`); }
+        break;
+      }
       case 'lock-gear':
         Engine.Actions.toggleLockGear(state, el.dataset.uid);
+        sfx('lock');
+        break;
+      case 'lock-item':
+        res = Engine.Actions.toggleLockItem(state, el.dataset.item);
+        if (res && res.ok) {
+          sfx('lock');
+          UI.toast(res.locked ? '已锁定物品（防误售/清理）' : '已解除物品锁定');
+        }
         break;
       case 'sell-gear':
         res = Engine.Actions.sellGear(state, el.dataset.uid);
@@ -523,6 +727,29 @@
         res = Engine.Actions.sellDuplicateBooksAndRunes(state);
         if (res && res.ok) { sfx('loot'); UI.toast(`清理 ${res.count} 件，获灵石 +${res.total}`); }
         break;
+      case 'sell-books-rarity':
+        res = Engine.Actions.sellBooksByRarity(state, el.dataset.rarity);
+        if (res && res.ok) {
+          sfx('loot');
+          UI.toast(`清理 ${res.count} 件，获灵石 +${res.total}${res.skippedUnlearned ? `（保留 ${res.skippedUnlearned} 件未学）` : ''}`);
+        }
+        break;
+      case 'set-sell-book-rarity':
+        UI.bagSellBookRarity = el.value || 'spirit';
+        break;
+      case 'sell-books-selected': {
+        const targetR = UI.bagSellBookRarity || 'spirit';
+        if (targetR === 'earth' && !global.confirm('确定一键清理【地品(金)及以下】所有未锁定（及未受保护）的秘籍与符文吗？')) return;
+        res = Engine.Actions.sellBooksByRarity(state, targetR, true);
+        if (res && res.ok) {
+          sfx('loot');
+          const notes = [];
+          if (res.skippedUnlearned) notes.push(`保留 ${res.skippedUnlearned} 件未学`);
+          if (res.skippedLocked) notes.push(`保留 ${res.skippedLocked} 件已锁`);
+          UI.toast(`清理 ${res.count} 件秘籍/符文，获灵石 +${res.total}${notes.length ? `（${notes.join('，')}）` : ''}`);
+        }
+        break;
+      }
       case 'sell-junk':
         res = Engine.Actions.sellCommonJunk(state);
         if (res && res.ok) UI.toast(`售出 ${res.count} 件，获灵石 +${res.total}`);
@@ -640,6 +867,29 @@
     saveQuiet();
   });
 
+  const btnBgmNext = document.getElementById('btn-bgm-next');
+  if (btnBgmNext) {
+    btnBgmNext.addEventListener('click', () => {
+      if (!Engine.Audio || !Engine.Audio.nextTrack) return;
+      if (state.settings.bgmEnabled === false) {
+        state.settings.bgmEnabled = true;
+        Engine.Audio.setBgmEnabled(true);
+      }
+      Engine.Audio.unlock();
+      const next = Engine.Audio.nextTrack();
+      if (next) {
+        const pref = state.settings.bgmTrack || 'auto';
+        if (pref !== 'auto' && pref !== 'shuffle') {
+          state.settings.bgmTrack = next.id;
+          syncVolUi();
+        }
+        saveQuiet();
+        UI.toast(`正在播放：《${next.name}》（${next.desc}）`);
+        UI.renderTop(state);
+      }
+    });
+  }
+
   document.getElementById('btn-sfx').addEventListener('click', () => {
     const next = state.settings.sfxEnabled === false;
     state.settings.sfxEnabled = next;
@@ -666,6 +916,22 @@
   });
   wvModal.addEventListener('click', (e) => {
     if (e.target === wvModal) wvModal.classList.add('hidden');
+  });
+
+  const craftModal = document.getElementById('craft-modal');
+  const closeCraftModal = () => {
+    UI.craftModalUid = null;
+    if (craftModal) craftModal.classList.add('hidden');
+  };
+  const btnCloseCraft = document.getElementById('btn-close-craft');
+  if (btnCloseCraft) btnCloseCraft.addEventListener('click', closeCraftModal);
+  if (craftModal) {
+    craftModal.addEventListener('click', (e) => {
+      if (e.target === craftModal) closeCraftModal();
+    });
+  }
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && UI.craftModalUid) closeCraftModal();
   });
 
   document.getElementById('btn-clear-logs').addEventListener('click', () => {
@@ -718,8 +984,12 @@
       if (bgmSelect.options.length === 0) {
         const autoOpt = document.createElement('option');
         autoOpt.value = 'auto';
-        autoOpt.textContent = '自动随境切换（推荐）';
+        autoOpt.textContent = '自动随境多曲轮播（推荐）';
         bgmSelect.appendChild(autoOpt);
+        const shufOpt = document.createElement('option');
+        shufOpt.value = 'shuffle';
+        shufOpt.textContent = '全部 14 首随机轮播';
+        bgmSelect.appendChild(shufOpt);
         for (const tr of Engine.Audio.TRACK_LIST) {
           const opt = document.createElement('option');
           opt.value = tr.id;
@@ -737,7 +1007,13 @@
       syncAudioMood();
       UI.renderTop(state);
       saveQuiet();
-      UI.toast(bgmSelect.value === 'auto' ? '乐曲已设为：自动随境切换' : `正在播放：《${Engine.Audio.getTrackName()}》`);
+      UI.toast(
+        bgmSelect.value === 'auto'
+          ? '乐曲已设为：自动随境多曲轮播'
+          : bgmSelect.value === 'shuffle'
+            ? '乐曲已设为：全部 14 首随机轮播'
+            : `正在播放：《${Engine.Audio.getTrackName()}》`
+      );
     });
   }
   function onMasterVolInput(rawPct) {
@@ -791,9 +1067,161 @@
   // 《万象道图》弹窗交互
   const talentModal = document.getElementById('talent-modal');
   const talentSvg = document.getElementById('talent-svg');
+  const talentSvgWrap = document.getElementById('talent-svg-wrap');
   const talentTooltip = document.getElementById('talent-tooltip');
+  const talentZoomRange = document.getElementById('talent-zoom-range');
   UI.selectedTalentId = UI.selectedTalentId || 't_start';
   let hoveredTalentId = null;
+
+  UI.rotateTalentBy = function (deltaFacingDeg, opts) {
+    const o = opts || {};
+    UI.talentRotDeg = (Number(UI.talentRotDeg) || 0) - deltaFacingDeg;
+    if (!o.silent) {
+      sfx(o.tick ? 'dial_tick' : Math.abs(deltaFacingDeg) >= 35 ? 'dial_spin' : 'dial');
+    }
+    hideTalentTooltip();
+    if (UI.applyTalentTransform) UI.applyTalentTransform();
+  };
+
+  UI.rotateTalentToAngle = function (targetFacingDeg, opts) {
+    const o = opts || {};
+    const cur = Number(UI.talentRotDeg) || 0;
+    const targetRotMod = -targetFacingDeg;
+    let deltaRot = ((targetRotMod - cur) % 360 + 540) % 360 - 180;
+    if (deltaRot === -180) deltaRot = 180;
+    UI.talentRotDeg = cur + deltaRot;
+    if (!o.silent && Math.abs(deltaRot) > 0.5) {
+      sfx(Math.abs(deltaRot) >= 30 ? 'dial_spin' : 'dial');
+    }
+    hideTalentTooltip();
+    if (UI.applyTalentTransform) UI.applyTalentTransform();
+  };
+
+  UI.rotateTalentToSector = function (rawIdx) {
+    const sectors = UI.TALENT_SECTORS || [];
+    if (!sectors.length) return;
+    const n = sectors.length;
+    const nextIdx = ((rawIdx % n) + n) % n;
+    UI.rotateTalentToAngle(sectors[nextIdx].angle);
+  };
+
+  if (talentZoomRange) {
+    talentZoomRange.addEventListener('input', () => {
+      UI.talentZoomScale = Math.max(1.35, Math.min(2.3, Number(talentZoomRange.value) / 100));
+      if (UI.applyTalentTransform) UI.applyTalentTransform();
+    });
+  }
+
+  // 鼠标滚轮 & 指针拖动自由拨转星盘（支持停在任意角度与跨系交界，每越过 10° 发出齿轮咔哒声）
+  let lastWheelRotAt = 0;
+  let suppressTalentClickUntil = 0;
+  if (talentSvgWrap) {
+    talentSvgWrap.addEventListener('wheel', (e) => {
+      if (!talentModal || talentModal.classList.contains('hidden')) return;
+      if (Math.abs(e.deltaY) < 6) return;
+      e.preventDefault();
+      const now = Date.now();
+      if (now - lastWheelRotAt < 75) return;
+      lastWheelRotAt = now;
+      UI.rotateTalentBy(e.deltaY > 0 ? 15 : -15);
+    }, { passive: false });
+
+    let dragState = null;
+    const getWheelScreenCenter = () => {
+      const rect = talentSvg.getBoundingClientRect();
+      const vbW = 1000;
+      const vbH = 1000;
+      const vbY = -140;
+      const scale = Math.min(rect.width / vbW, rect.height / vbH);
+      const offX = (rect.width - vbW * scale) / 2;
+      const offY = (rect.height - vbH * scale) / 2;
+      const zoomed = Boolean(UI.talentZoomMode);
+      const zs = zoomed ? Math.max(1.35, Math.min(2.3, Number(UI.talentZoomScale) || 1.75)) : 1;
+      const ty = zoomed ? Math.round((360 - 175) * zs) : 0;
+      return {
+        cx: rect.left + offX + 500 * scale,
+        cy: rect.top + offY + (360 + ty - vbY) * scale
+      };
+    };
+
+    talentSvgWrap.addEventListener('pointerdown', (e) => {
+      if (e.button !== undefined && e.button !== 0 && e.pointerType === 'mouse') return;
+      if (e.target.closest('.talent-dial-bar')) return;
+      const center = getWheelScreenCenter();
+      dragState = {
+        id: e.pointerId,
+        startX: e.clientX,
+        startY: e.clientY,
+        lastX: e.clientX,
+        lastAng: Math.atan2(e.clientY - center.cy, e.clientX - center.cx) * 180 / Math.PI,
+        cx: center.cx,
+        cy: center.cy,
+        moved: false,
+        lastTickBucket: Math.round((Number(UI.talentRotDeg) || 0) / 10)
+      };
+    });
+
+    talentSvgWrap.addEventListener('pointermove', (e) => {
+      if (!dragState || e.pointerId !== dragState.id) return;
+      if (e.pointerType === 'mouse' && (e.buttons & 1) === 0) { endDrag(e); return; }
+      const distMoved = Math.hypot(e.clientX - dragState.startX, e.clientY - dragState.startY);
+      if (!dragState.moved && distMoved > 5) {
+        dragState.moved = true;
+        talentSvgWrap.classList.add('is-dragging');
+        hideTalentTooltip();
+        if (talentSvgWrap.setPointerCapture) {
+          try { talentSvgWrap.setPointerCapture(e.pointerId); } catch (_) {}
+        }
+      }
+      if (!dragState.moved) return;
+      const r = Math.hypot(e.clientX - dragState.cx, e.clientY - dragState.cy);
+      const curAng = Math.atan2(e.clientY - dragState.cy, e.clientX - dragState.cx) * 180 / Math.PI;
+      let dRot = 0;
+      if (r > 28) {
+        dRot = ((curAng - dragState.lastAng) % 360 + 540) % 360 - 180;
+      } else {
+        dRot = (e.clientX - dragState.lastX) * 0.25;
+      }
+      dragState.lastAng = curAng;
+      dragState.lastX = e.clientX;
+      UI.talentRotDeg = (Number(UI.talentRotDeg) || 0) + dRot;
+      const bucket = Math.round(UI.talentRotDeg / 10);
+      if (bucket !== dragState.lastTickBucket) {
+        dragState.lastTickBucket = bucket;
+        sfx('dial_tick');
+      }
+      if (UI.applyTalentTransform) UI.applyTalentTransform();
+    });
+
+    const endDrag = (e) => {
+      if (!dragState || (e && e.pointerId !== dragState.id)) return;
+      const wasMoved = dragState.moved;
+      dragState = null;
+      talentSvgWrap.classList.remove('is-dragging');
+      if (wasMoved) {
+        suppressTalentClickUntil = Date.now() + 180;
+        // 轻微吸附到最近 5° 齿牙刻度
+        const snapped = Math.round((Number(UI.talentRotDeg) || 0) / 5) * 5;
+        UI.talentRotDeg = snapped;
+        if (UI.applyTalentTransform) UI.applyTalentTransform();
+      }
+    };
+    talentSvgWrap.addEventListener('pointerup', endDrag);
+    talentSvgWrap.addEventListener('pointercancel', endDrag);
+  }
+
+  global.addEventListener('keydown', (e) => {
+    if (!talentModal || talentModal.classList.contains('hidden')) return;
+    if (e.key === 'ArrowLeft') {
+      e.preventDefault();
+      UI.rotateTalentBy(e.shiftKey ? -30 : -15);
+    } else if (e.key === 'ArrowRight') {
+      e.preventDefault();
+      UI.rotateTalentBy(e.shiftKey ? 30 : 15);
+    } else if (e.key === 'Escape') {
+      closeTalentModal();
+    }
+  });
 
   function hideTalentTooltip() {
     hoveredTalentId = null;
@@ -860,12 +1288,17 @@
     if (UI.selectedTalentId) UI.renderTalentInspector(state, UI.selectedTalentId);
   });
   talentSvg.addEventListener('click', (e) => {
+    if (Date.now() < suppressTalentClickUntil) return;
     const g = e.target.closest('.talent-node');
     if (!g || !g.dataset.talentId) return;
     const tid = g.dataset.talentId;
     if (UI.selectedTalentId === tid && Engine.Actions.canUnlockTalent(state, tid)) {
       const r = Engine.Actions.unlockTalent(state, tid);
-      if (r && r.ok) { sfx('epiphany'); UI.toast(`已点亮【${r.node.name}】`); }
+      if (r && r.ok) {
+        UI.lastUnlockedTalentId = tid;
+        sfx(r.node && r.node.kind === 'keystone' ? 'break' : 'epiphany');
+        UI.toast(`已点亮【${r.node.name}】（-${r.cost || 1}点）`);
+      }
       hideTalentTooltip();
       UI.renderAll(state);
       saveQuiet();
@@ -959,7 +1392,7 @@
     const curZoneCost = (XT.Data.getZone(state.idle.zoneId).energyCost || 10);
     const curCanExplore = state.player.energy >= curZoneCost;
     const expEnergyChanged = curCanExplore !== lastCanExplore;
-    if (zoneChanged || (!state.activeEvent && (expEnergyChanged || (state.activeExpedition && state.activeExpedition.phase === 'summary' && !curCanExplore && secCount % 5 === 0)))) {
+    if (zoneChanged || (!state.activeEvent && (expEnergyChanged || (state.journey && state.journey.open && !curCanExplore && secCount % 5 === 0)))) {
       lastZoneId = state.idle.zoneId;
       lastCanExplore = curCanExplore;
       if (zoneChanged) syncAudioMood();
@@ -977,6 +1410,23 @@
         cdEl.textContent = `${String(Math.floor(rem / 60)).padStart(2, '0')}:${String(rem % 60).padStart(2, '0')}`;
       }
     }
+    let sectNeedsRefresh = false;
+    if (UI.currentTab === 'sect' && state.sect && state.sect.id && Engine.syncSectTasks) {
+      const prevC = state.sect.taskCharges;
+      const tk = Engine.syncSectTasks(state);
+      if (tk.charges !== prevC) sectNeedsRefresh = true;
+      const tCd = document.getElementById('sect-task-cd');
+      if (tCd) {
+        if (tk.nextInSec <= 0) sectNeedsRefresh = true;
+        else tCd.textContent = `${String(Math.floor(tk.nextInSec / 60)).padStart(2, '0')}:${String(tk.nextInSec % 60).padStart(2, '0')}`;
+      }
+      const sCd = document.getElementById('sect-stipend-cd');
+      if (sCd) {
+        const sRem = Math.max(0, Math.ceil((60000 - (Date.now() - (state.sect.lastStipendAt || 0))) / 1000));
+        if (sRem <= 0) sectNeedsRefresh = true;
+        else sCd.textContent = `${sRem}s`;
+      }
+    }
     const activeInTab = document.activeElement && document.activeElement.closest && document.activeElement.closest('#tab-body');
     const isSelectFocused = activeInTab && document.activeElement.tagName === 'SELECT';
     if (
@@ -984,6 +1434,7 @@
       (modeChanged ||
       zoneChanged ||
       invChanged ||
+      sectNeedsRefresh ||
       (UI.currentTab === 'idle' && state.idle.enabled && secCount % 2 === 0) ||
       (UI.currentTab === 'shop' && (stoneChanged || shopAutoRefreshed)) ||
       ((UI.currentTab === 'adventure' || UI.currentTab === 'skills' || UI.currentTab === 'npc') && secCount % 3 === 0))

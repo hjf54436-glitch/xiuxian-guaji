@@ -825,22 +825,24 @@
           const tplCheck = Data.ITEMS[d.id];
           const rareBoost = (atlas.at_relic && tplCheck && (tplCheck.rarity === 'relic' || tplCheck.type === 'support')) ? 1.6 : 1;
           if (Utils.chance(d.chance * c.dropMult * rareBoost * zoneEff)) {
-            const added = Engine.addItem(state, d.id, 1);
-            if (Array.isArray(added) && added[0]) {
-              const g = added[0];
-              const tpl = Data.ITEMS[g.templateId];
-              if (options.isIdleHunt && Engine.shouldAutoSellGear && Engine.shouldAutoSellGear(state, g)) {
-                state.gearBag = state.gearBag.filter((x) => x.uid !== g.uid);
-                const val = (tpl && tpl.sell) || 10;
-                p.stones += val;
-                autoSoldStones += val;
-                autoSoldCount++;
-              } else {
+            const dr = Engine.addDropItem ? Engine.addDropItem(state, d.id, 1) : null;
+            if (dr) {
+              autoSoldCount += dr.autoSoldCount;
+              autoSoldStones += dr.autoSoldStones;
+              dr.keptGear.forEach((g) => {
                 const hasT0 = (g.affixes || []).some((a) => a.tier === 0);
                 dropNames.push(`${hasT0 ? '★T0·' : ''}${Engine.getGearDisplayName(g)}`);
+              });
+              if (dr.keptQty > 0 && dr.tpl) dropNames.push(dr.tpl.name);
+            } else {
+              const added = Engine.addItem(state, d.id, 1);
+              if (Array.isArray(added) && added[0]) {
+                const g = added[0];
+                const hasT0 = (g.affixes || []).some((a) => a.tier === 0);
+                dropNames.push(`${hasT0 ? '★T0·' : ''}${Engine.getGearDisplayName(g)}`);
+              } else if (Data.ITEMS[d.id]) {
+                dropNames.push(Data.ITEMS[d.id].name);
               }
-            } else if (Data.ITEMS[d.id]) {
-              dropNames.push(Data.ITEMS[d.id].name);
             }
           }
         }
@@ -852,7 +854,7 @@
             zoneEff,
             mult: options.isIdleHunt ? 1 : Math.max(0.9, rewardMult * 0.85),
             isBoss: Boolean(enemy.isBoss),
-            allowAutoSell: Boolean(options.isIdleHunt),
+            allowAutoSell: true,
             skipRare: Boolean(!options.isIdleHunt && !enemy.isBoss && !options.allowZoneRare)
           });
           autoSoldCount += zl.autoSoldCount;

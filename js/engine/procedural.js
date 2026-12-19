@@ -115,10 +115,10 @@
           },
           {
             label: '布下简易聚灵阵催熟片刻',
-            desc: '悟性检定：成功大丰收并获灵佑 Buff，失败亦有所得',
-            check: { stat: 'ins', base: 0.52, perPoint: 0.028 },
+            desc: '悟性检定',
+            check: { stat: 'ins', base: 0.44, perPoint: 0.024 },
             success: { expScale: 2.6, insight: insGain * 2, healPct: 0.5, grantBuff: true, log: `聚灵阵运转如飞，【${herb}】药力暴涨，灵气洗髓令你收获颇丰！` },
-            fail: { expScale: 0.9, log: '阵纹略有偏差，药力散去大半，只留下一小缕精气。' }
+            fail: { mpPct: -0.30, hpPct: -0.16, isBad: true, log: `阵纹骤然紊乱反噬，【${herb}】当场枯萎成灰，你还被灵气震伤！` }
           }
         ]
       };
@@ -134,10 +134,10 @@
         choices: [
           {
             label: '强行以灵力破开禁制',
-            desc: '福缘检定：高概率获得当前境界随机装备',
-            check: { stat: 'luck', base: 0.50, perPoint: 0.025 },
-            success: { randomEquip: true, stonesScale: 1.4, log: `禁制应声碎裂！你从【${chest}】中取出一件灵光闪烁的装备与灵石！` },
-            fail: { hpPct: -0.14, stonesScale: 1.0, log: '禁制残威震得你虎口发麻，只抢出几块灵石。' }
+            desc: '福缘检定',
+            check: { stat: 'luck', base: 0.42, perPoint: 0.022 },
+            success: { randomEquip: true, stonesScale: 1.6, log: `禁制应声碎裂！你从【${chest}】中取出一件灵光闪烁的装备与灵石！` },
+            fail: { hpPct: -0.32, mpPct: -0.25, grantDebuff: 'debuff_frail', isBad: true, log: `禁制轰然炸裂，连同【${chest}】一并毁去，你被余波震得护体受损！` }
           },
           {
             label: '循着阵纹慢慢拆解',
@@ -167,11 +167,11 @@
           },
           {
             label: `试图砍价至 ${halfPrice} 灵石`,
-            desc: '悟性检定：成功半价入手',
+            desc: '悟性检定',
             cost: { stones: halfPrice },
-            check: { stat: 'ins', base: 0.46, perPoint: 0.028 },
+            check: { stat: 'ins', base: 0.40, perPoint: 0.024 },
             success: { randomEquip: true, log: `被你三言两语指出破绽，【${merchant}】肉痛地半价成交！` },
-            fail: { expScale: 0.8, insight: 6, log: `对方嗤笑一声转手递给你一卷残页抵账，转身消失在雾中。` }
+            fail: { hpPct: -0.18, isBad: true, log: `【${merchant}】冷笑一声收下定金，塞给你一只空布袋转身就消失在雾中，还顺手甩出一缕迷烟！` }
           },
           {
             label: '婉言谢绝，继续赶路',
@@ -283,20 +283,28 @@
 
     function tplGambleStone(state, zone) {
       const ore = Utils.pick(WORDS.ores);
-      const cost = Math.max(25, Math.round((state.player.realmIndex + 1) * 24));
+      const cost = Math.max(45, Math.round((state.player.realmIndex + 1) * 42));
+      const bigCost = Math.round(cost * 2.2);
       return {
         id: 'proc_gamble',
         isProcedural: true,
         title: `【见闻】解石赌运 · ${ore}`,
-        text: `路边矿摊摆着一块沉甸甸的【${ore}】，摊主拍胸脯保证里面必出灵宝，开价 ${cost} 灵石。`,
+        text: `路边矿摊摆着一块沉甸甸的【${ore}】，摊主拍胸脯保证里面必出灵宝，还神秘兮兮地从桌底摸出一块裹着红布的压箱原石。`,
         choices: [
           {
-            label: `花 ${cost} 灵石买下当场切开`,
-            desc: '福缘检定：大赚 3 倍灵石并获随机装备！',
+            label: `买下【${ore}】当场切开`,
+            desc: '福缘赌运',
             cost: { stones: cost },
-            check: { stat: 'luck', base: 0.42, perPoint: 0.03 },
+            check: { stat: 'luck', base: 0.36, perPoint: 0.024 },
             success: { stones: cost * 3, randomEquip: true, log: `咔嚓一声——【${ore}】中竟切出刺目灵光！赚得盆满钵满！` },
-            fail: { expScale: 0.9, log: '切开后只是一块普通废石，权当买了份教训。' }
+            fail: { grantDebuff: 'debuff_hex', isBad: true, log: '切开后只是一块死沉的普通废石，摊主嘿嘿一笑，你血本无归！' }
+          },
+          {
+            label: `豪赌桌底那块红布压箱原石`,
+            cost: { stones: bigCost },
+            check: { stat: 'luck', base: 0.28, perPoint: 0.02 },
+            success: { stones: bigCost * 4, randomEquip: true, items: [{ id: 'pill_insight', count: 1 }], log: '红布原石一刀见绿！满堂惊呼，你连灵石带宝物大赚特赚！' },
+            fail: { hpPct: -0.22, grantDebuff: 'debuff_hex', isBad: true, log: '一刀下去炸出一团刺鼻矿毒，里头全是空心烂泥，赔得底朝天！' }
           },
           {
             label: '摇摇头不碰赌石',
@@ -356,7 +364,7 @@
         text: `你在【${zone.name}】撞见两伙修士正为一株刚成熟的【${Utils.pick(WORDS.herbs)}】大打出手，其中【${foeName}】正逼得另一人节节败退。`,
         choices: [
           { label: `出手相助，迎战【${foeName}】`, desc: '胜则获随机装备、悟道与谢礼', effect: { customEnemy: enemy, bonusMult: 1.4, onWin: { randomEquip: true, insight: 18, log: '受助修士拱手致谢，留下一件随身宝物后迅速离去。' } } },
-          { label: '隐匿身形，伺机捡漏', desc: '福缘检定', check: { stat: 'luck', base: 0.48, perPoint: 0.02 }, success: { stonesScale: 2.6, insight: 10, log: '待双方两败俱伤，你顺手牵羊收走不少灵石！' }, fail: { hpPct: -0.15, log: '不慎被一道流弹剑气擦伤，只得悄然撤退。' } },
+          { label: '隐匿身形，伺机捡漏', desc: '福缘检定', check: { stat: 'luck', base: 0.42, perPoint: 0.018 }, success: { stonesScale: 2.6, insight: 10, log: '待双方两败俱伤，你顺手牵羊收走不少灵石！' }, fail: { hpPct: -0.32, stonesScale: -1.0, isBad: true, log: '藏身处被双方同时识破，两道剑气齐齐斩来，你挨了重击还掉了些灵石！' } },
           { label: '事不关己，绕道前行', desc: '获少量修为', effect: { expScale: 1.0, log: '你避开是非之地，继续赶路。' } }
         ]
       };
@@ -371,8 +379,12 @@
         title: '【偶遇】云游丹师小摊',
         text: `【${zone.name}】的凉亭下，一名背负药篓的云游丹师正摆弄着几只白玉丹瓶，见你经过热情招手：“刚炼好的热丹，${Engine.getHonorific(state)}要不要看看？”`,
         choices: [
-          { label: `花 ${price} 灵石换【悟道清心丹】×1`, desc: '直接使用可获 35 点悟道', cost: { stones: price }, effect: { items: [{ id: 'pill_insight', count: 1 }], log: '丹师爽快递上玉瓶，祝你早日大道有成。' } },
-          { label: '与他切磋半盏茶丹理', desc: '悟性检定（胜获悟道 +22 与回神露×1）', check: { stat: 'ins', base: 0.50, perPoint: 0.02 }, success: { insight: 22, items: [{ id: 'pill_energy', count: 1 }], log: '丹师抚掌称妙，赠你一瓶【回神露】！' }, fail: { insight: 8, log: '虽未听懂全部火候奥妙，也算略有所得。' } },
+          { label: `买下一瓶丹师力荐的白玉热丹`, desc: '购丹', cost: { stones: price }, outcomes: [
+            { weight: 65, items: [{ id: 'pill_insight', count: 1 }], log: '丹师爽快递上玉瓶，果然是一枚上好的【悟道清心丹】。' },
+            { weight: 20, items: [{ id: 'pill_exp_s', count: 1 }], isBad: true, log: '回去一瞧药性远不如他吹嘘的那般，只是一枚寻常【凝神丹】。' },
+            { weight: 15, items: [{ id: 'pill_insight', count: 1 }, { id: 'pill_heal_s', count: 2 }], log: '丹师心情大好，买一还多送了两枚【回气丹】！' }
+          ] },
+          { label: '与他切磋半盏茶丹理', desc: '悟性检定', check: { stat: 'ins', base: 0.44, perPoint: 0.02 }, success: { insight: 22, items: [{ id: 'pill_energy', count: 1 }], log: '丹师抚掌称妙，赠你一瓶【回神露】！' }, fail: { insight: -8, energy: -6, isBad: true, log: '丹师几句似是而非的偏门丹理反而把你绕晕了，耗神不少。' } },
           { label: '微笑谢绝', desc: '无消耗', effect: { expScale: 0.8, log: '你与丹师挥手作别。' } }
         ]
       };
@@ -386,7 +398,7 @@
         title: '【秘地】无名坐化洞府',
         text: `拨开【${zone.name}】一处藤蔓，你发现了一座被残阵笼罩的简陋石室。石床上端坐着一具不知何时的坐化骸骨，案前摆着一只【${Utils.pick(WORDS.chests)}】。`,
         choices: [
-          { label: '以灵力强行破开残阵', desc: '悟性检定（胜获随机装备、灵石与道痕机缘，败损 20% 气血）', check: { stat: 'ins', base: 0.50, perPoint: 0.02 }, success: { randomEquip: true, stonesScale: 2.4, insight: 16, boonChance: 0.45, grantBuff: true, log: '残阵应声而解，你恭敬取走了前辈遗泽，残碑灵纹亦融入识海！' }, fail: { hpPct: -0.20, log: '禁制反噬震伤经脉，石室随之坍塌。' } },
+          { label: '以灵力强行破开残阵', desc: '悟性检定', check: { stat: 'ins', base: 0.42, perPoint: 0.018 }, success: { randomEquip: true, stonesScale: 2.4, insight: 16, boonChance: 0.45, grantBuff: true, log: '残阵应声而解，你恭敬取走了前辈遗泽，残碑灵纹亦融入识海！' }, fail: { hpPct: -0.38, mpPct: -0.35, grantDebuff: 'debuff_qi_chaos', isBad: true, log: '禁制剧烈反噬震伤经脉，石室轰然坍塌，你狼狈逃生！' } },
           { label: '在阵外三叩首后只取散落灵石', desc: '稳获灵石与悟道', effect: { stonesScale: 1.8, insight: 14, log: `敬畏前人，${honor}道心愈发沉稳。` } }
         ]
       };
@@ -418,9 +430,9 @@
           {
             label: '以神识铭刻碑上残韵',
             desc: '大概率觉醒 1 条永久【本世道痕】（隐藏被动词条）',
-            check: { stat: 'ins', base: 0.62, perPoint: 0.025 },
+            check: { stat: 'ins', base: 0.50, perPoint: 0.022 },
             success: { grantBoon: true, insight: insGain, log: '残碑金光骤亮，一道玄奥道痕就此烙印在你的神魂深处！' },
-            fail: { grantBuff: true, insight: insGain, expScale: 1.4, log: '虽未能完全铭刻残韵，但残碑散逸的灵佑仍护持着你的周身。' }
+            fail: { hpPct: -0.26, mpPct: -0.35, grantDebuff: 'debuff_muddle', isBad: true, log: '碑上残韵过于霸道，反将你的神识震得一阵眩晕、灵台蒙尘！' }
           },
           {
             label: '仅拓印碑文换取稳妥增益',
@@ -464,9 +476,9 @@
           {
             label: '以神识参破禁制取出功法玉简',
             desc: '悟性检定：成功必得未习得【功法秘籍】×1，失败亦得悟道与辅助符文',
-            check: { stat: 'ins', base: 0.65, perPoint: 0.025 },
+            check: { stat: 'ins', base: 0.52, perPoint: 0.022 },
             success: { randomBook: true, insight: insGain, log: '禁制应声散开，你恭敬收起一枚保存完好的功法玉简！' },
-            fail: { randomRune: true, insight: insGain, log: '玉简在震荡中化作飞灰，但你及时记下了其旁一枚辅助符文！' }
+            fail: { hpPct: -0.28, mpPct: -0.35, isBad: true, log: '禁制触发自毁，玉简连同周围架台尽数化作飞灰，气浪将你震伤！' }
           },
           {
             label: '只拓印外围散落的符文残页',
@@ -487,13 +499,74 @@
         choices: [
           {
             label: '小心剥离坛心灵符',
-            desc: '必得未解锁【辅助符文】×1 与少量悟道',
+            desc: '剥离灵符',
             effect: { randomRune: true, insight: insGain, log: '你以灵力稳住阵眼，顺利将那枚珍稀辅助符文收入囊中！' }
           },
           {
             label: '盘坐坛心借阵韵淬炼神魂',
-            desc: '必得 1 个【奇遇灵佑】，且有较高几率觉醒永久【本世道痕】',
+            desc: '淬炼神魂',
             effect: { grantBuff: true, boonChance: 0.32, insight: insGain + 6, expScale: 1.3, log: '符坛微光尽数没入你体内，令你周身气机为之一振！' }
+          }
+        ]
+      };
+    },
+
+    function tplMiasmaFog(state, zone) {
+      return {
+        id: 'proc_miasma',
+        isProcedural: true,
+        title: '【险遇】阴风鬼雾',
+        text: `【${zone.name}】骤然刮起一阵刺骨阴风，灰白怪雾迅速吞没了前后山道，隐约传来似哭似笑的回音。`,
+        choices: [
+          {
+            label: '催动灵力疾步冲出迷雾',
+            outcomes: [
+              { weight: 55, mpPct: -0.30, hpPct: -0.22, isBad: true, log: '雾中暗藏风刃，你虽冲出重围，却被割得衣衫褴褛、灵力大损。' },
+              { weight: 30, energy: -10, isBad: true, log: '你凭着直觉狂奔半晌，总算甩开了怪雾，只是气喘吁吁。' },
+              { weight: 15, stonesScale: 1.8, log: '竟意外撞见一处避风石洼，还顺手拾到几块灵石！' }
+            ]
+          },
+          {
+            label: '原地屏息凝神，静待雾散',
+            outcomes: [
+              { weight: 50, grantDebuff: 'debuff_inner_chill', energy: -8, isBad: true, log: '阴寒之气悄然渗入经脉，待怪雾散去时你已浑身发冷。' },
+              { weight: 35, hpPct: -0.18, isBad: true, log: '雾中似有怪影掠过抓了你一把，转瞬不见踪影。' },
+              { weight: 15, insight: 12, log: '于怪音中守住灵台清明，反倒得了些许定力。' }
+            ]
+          }
+        ]
+      };
+    },
+
+    function tplShadyCoffer(state, zone) {
+      const chest = Utils.pick(WORDS.chests);
+      const wager = Math.max(40, Math.round((state.player.realmIndex + 1) * 35));
+      return {
+        id: 'proc_shady_coffer',
+        isProcedural: true,
+        title: `【见闻】路边无主${chest}`,
+        text: `【${zone.name}】岔路口赫然摆着一只未曾上锁的【${chest}】，盒盖上用朱砂歪歪扭扭写着“投灵石者自取”六个字，四周安静得有些反常。`,
+        choices: [
+          {
+            label: `按字投下 ${wager} 灵石再掀盖`,
+            cost: { stones: wager },
+            outcomes: [
+              { weight: 45, isBad: true, log: '灵石刚落进去，盒底便弹开一道小传送纹将灵石吞没，里面空空如也！' },
+              { weight: 30, stones: Math.round(wager * 2.5), randomEquip: true, log: '竟然真有高人设下的小玩笑！盒中蹦出一件法器与厚厚一摞灵石！' },
+              { weight: 25, hpPct: -0.26, grantDebuff: 'debuff_hex', isBad: true, log: '不仅吞了你的灵石，盒子里还喷出一股恶臭黑烟！' }
+            ]
+          },
+          {
+            label: '不投灵石，直接强行掀开',
+            outcomes: [
+              { weight: 60, hpPct: -0.30, mpPct: -0.25, isBad: true, log: '盒内早就埋好了一张爆裂禁符，炸得你灰头土脸！' },
+              { weight: 25, stonesScale: 2.0, log: '虚张声势而已！你直接顺走了盒里留作诱饵的灵石。' },
+              { weight: 15, triggerCombat: true, bonusMult: 1.2, log: '草丛里立刻跳出设局的妖物与你拼命！' }
+            ]
+          },
+          {
+            label: '多半是陷阱，绕道走开',
+            effect: { log: '你撇了撇嘴，头也不回地绕过了那只古怪盒子。' }
           }
         ]
       };

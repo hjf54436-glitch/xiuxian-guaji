@@ -80,14 +80,14 @@ html {
 @media (min-width: 2400px) {
   html:not([data-font-size]),
   html[data-font-size="auto"] {
-    font-size: 18.5px;
+    font-size: 19px;
   }
 }
 
 @media (min-width: 3200px) {
   html:not([data-font-size]),
   html[data-font-size="auto"] {
-    font-size: 21px;
+    font-size: 22px;
   }
 }
 
@@ -95,7 +95,7 @@ html[data-font-size="sm"] { font-size: 13px; }
 html[data-font-size="md"] { font-size: 15px; }
 html[data-font-size="lg"] { font-size: 17px; }
 html[data-font-size="xl"] { font-size: 19px; }
-html[data-font-size="xxl"] { font-size: 21px; }
+html[data-font-size="xxl"] { font-size: 22px; }
 
 html, body {
   margin: 0;
@@ -128,7 +128,7 @@ button {
   flex-direction: column;
   height: 100vh;
   height: 100dvh;
-  max-width: min(2100px, 97vw);
+  max-width: min(2400px, 96vw);
   margin: 0 auto;
   padding: 12px 16px;
   gap: 12px;
@@ -156,8 +156,8 @@ button {
 }
 
 .brand-seal {
-  width: 34px;
-  height: 34px;
+  width: clamp(32px, 2.4rem, 52px);
+  height: clamp(32px, 2.4rem, 52px);
   border-radius: 6px;
   background: var(--seal-bg);
   color: var(--seal-text);
@@ -234,11 +234,11 @@ button {
 }
 
 .top-vol-wrap .vol-range {
-  width: 64px;
+  width: 4.8rem;
 }
 
 .top-vol-val {
-  min-width: 28px;
+  min-width: 2.2rem;
   text-align: right;
   font-variant-numeric: tabular-nums;
   color: var(--text);
@@ -252,7 +252,7 @@ button {
 /* 三栏主布局（列宽随根字号与大屏自适应） */
 .main-grid {
   display: grid;
-  grid-template-columns: clamp(275px, 21rem, 420px) minmax(0, 1.2fr) clamp(370px, 29rem, 580px);
+  grid-template-columns: clamp(275px, 21rem, 480px) minmax(0, 1.25fr) clamp(370px, 29rem, 640px);
   gap: 12px;
   flex: 1;
   min-height: 0;
@@ -335,7 +335,7 @@ button {
 }
 
 .bar-track {
-  height: 8px;
+  height: clamp(8px, 0.58rem, 13px);
   border-radius: 999px;
   background: var(--bg-soft);
   overflow: hidden;
@@ -461,7 +461,7 @@ button {
   border: 1px solid var(--border);
   border-radius: 6px;
   padding: 8px 10px;
-  max-height: 240px;
+  max-height: clamp(220px, 18rem, 420px);
   overflow-y: auto;
   font-size: 0.857rem;
   line-height: 1.55;
@@ -645,7 +645,7 @@ button {
 
 .zone-thumb {
   width: 100%;
-  height: 76px;
+  height: clamp(72px, 5.6rem, 128px);
   object-fit: cover;
   border-radius: 6px;
   border: 1px solid var(--border);
@@ -660,8 +660,8 @@ button {
 }
 
 .npc-avatar {
-  width: 68px;
-  height: 68px;
+  width: clamp(64px, 4.9rem, 108px);
+  height: clamp(64px, 4.9rem, 108px);
   border-radius: 8px;
   object-fit: cover;
   border: 1px solid var(--border-accent);
@@ -684,8 +684,9 @@ button {
 
 /* 关键节点 CG / 飞升结局弹窗 */
 .modal-card.cg-modal-card {
-  width: min(760px, 95vw);
+  width: min(64rem, 95vw);
   max-height: 92vh;
+  max-height: 92dvh;
   overflow-y: auto;
   border-width: 1.5px;
 }
@@ -739,8 +740,8 @@ button {
   bottom: 14px;
   left: 50%;
   transform: translateX(-50%);
-  width: 96px;
-  height: 96px;
+  width: clamp(88px, 6.8rem, 148px);
+  height: clamp(88px, 6.8rem, 148px);
   border-radius: 50%;
   object-fit: cover;
   border: 3px solid var(--pink);
@@ -773,7 +774,7 @@ button {
 
 .cg-text {
   margin: 0;
-  max-width: 600px;
+  max-width: 46rem;
   font-size: 1rem;
   line-height: 1.85;
 }
@@ -866,11 +867,11 @@ button {
 }
 
 .modal-card.talent-modal-card {
-  width: min(1180px, 96vw);
-  height: min(840px, 92vh);
-  height: min(840px, 92dvh);
-  max-height: 92vh;
-  max-height: 92dvh;
+  width: min(2100px, 94vw);
+  height: min(1600px, 93vh);
+  height: min(1600px, 93dvh);
+  max-height: 93vh;
+  max-height: 93dvh;
   display: flex;
   flex-direction: column;
   overflow: hidden;
@@ -899,7 +900,7 @@ button {
   min-height: 0;
   position: relative;
   background: radial-gradient(circle at center, var(--bg-card) 0%, var(--bg) 75%);
-  overflow: auto;
+  overflow: hidden;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -935,8 +936,9 @@ button {
   opacity: 0.92;
 }
 
+/* SVG 内部使用 viewBox 用户单位，随星盘自身等比缩放，不能用 rem 以免双重放大重叠 */
 .talent-label {
-  font-size: 0.964rem;
+  font-size: 13.5px;
   fill: var(--text);
   pointer-events: none;
   text-anchor: middle;
@@ -948,19 +950,19 @@ button {
 }
 
 .talent-label.is-small {
-  font-size: 0.821rem;
+  font-size: 11.5px;
   fill: var(--text-muted);
 }
 
 .talent-inspector {
-  padding: 10px 16px;
+  padding: 0.7rem 1.15rem;
   border-top: 1px solid var(--border);
   background: var(--bg-card);
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  min-height: 62px;
+  min-height: 4.4rem;
   flex-shrink: 0;
   flex-wrap: wrap;
 }
@@ -969,7 +971,7 @@ button {
   position: fixed;
   z-index: 60;
   pointer-events: none;
-  max-width: 280px;
+  max-width: clamp(280px, 22rem, 440px);
   padding: 9px 12px;
   border-radius: 8px;
   background: var(--bg-elev);
@@ -1067,6 +1069,16 @@ button {
   font-size: 0.857rem;
   color: var(--text-muted);
   margin-top: 2px;
+}
+
+.choice-cost {
+  display: inline-block;
+  font-size: 0.786rem;
+  color: var(--text-muted);
+  margin-top: 3px;
+}
+.choice-cost.is-short {
+  color: var(--crimson);
 }
 
 .log-header {
@@ -1180,10 +1192,40 @@ button {
   min-height: 0;
   overflow-y: auto;
   -webkit-overflow-scrolling: touch;
-  padding: 12px 12px 24px;
+  padding: 12px 12px 28px;
   display: flex;
   flex-direction: column;
   gap: 10px;
+}
+
+.tab-body > * {
+  flex-shrink: 0;
+}
+
+.archived-skills-toggle {
+  width: 100%;
+  text-align: left;
+  justify-content: space-between;
+  display: flex;
+  align-items: center;
+  padding: 7px 10px;
+  border-radius: 6px;
+  border: 1px dashed var(--border);
+  background: var(--bg-soft);
+  color: var(--text-muted);
+  font-size: 0.821rem;
+  cursor: pointer;
+}
+
+.archived-skills-toggle:hover {
+  border-color: var(--border-accent);
+  color: var(--text);
+}
+
+.archived-skills-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
 }
 
 /* 通用卡片与按钮 */
@@ -1254,7 +1296,7 @@ button {
 }
 
 .btn-sm {
-  padding: 3px 8px;
+  padding: 0.25rem 0.6rem;
   font-size: 0.857rem;
 }
 
@@ -1432,6 +1474,8 @@ button {
 .tag.jade { color: var(--jade); border-color: var(--jade); background: var(--jade-soft); }
 .tag.gold { color: var(--accent); border-color: var(--border-accent); background: var(--accent-soft); }
 .tag.pink { color: var(--pink); border-color: var(--pink); background: rgba(226, 149, 179, 0.14); }
+.tag.crimson { color: var(--crimson); border-color: var(--crimson); background: rgba(224, 108, 117, 0.14); }
+.boon-chip.is-debuff { background: rgba(224, 108, 117, 0.14); border-style: dashed; }
 
 .muted {
   color: var(--text-muted);
@@ -1471,7 +1515,7 @@ button {
 }
 
 .modal-card {
-  width: min(560px, 100%);
+  width: min(44rem, 94vw);
   max-height: 92vh;
   max-height: 92dvh;
   display: flex;
@@ -1808,13 +1852,27 @@ textarea {
     display: none !important;
   }
   .talent-svg-wrap {
-    justify-content: flex-start;
-    align-items: flex-start;
-    -webkit-overflow-scrolling: touch;
+    justify-content: center;
+    align-items: center;
+    overflow: hidden;
   }
   #talent-svg {
-    min-width: 820px;
-    min-height: 780px;
+    min-width: 0;
+    min-height: 0;
+    width: 100%;
+    height: 100%;
+  }
+  .talent-dial-bar {
+    gap: 5px;
+    padding: 4px 8px;
+    bottom: 8px;
+  }
+  .dial-readout {
+    min-width: 6.4rem;
+    font-size: 0.786rem;
+  }
+  .dial-zoom-wrap .vol-range {
+    width: 4.2rem;
   }
 
   /* 固定底部导航 */
@@ -1944,7 +2002,7 @@ textarea {
 
 .dps-bar {
   display: flex;
-  height: 8px;
+  height: clamp(8px, 0.58rem, 13px);
   border-radius: 999px;
   overflow: hidden;
   background: var(--bg-soft);
@@ -2007,16 +2065,33 @@ textarea {
   color: var(--text-muted);
 }
 
+.xi-inline,
+.xi-tag .xi,
+.xi-row > .xi {
+  width: 1.05em;
+  height: 1.05em;
+}
+
 .xi-badge.xi-sm {
-  width: 22px;
-  height: 22px;
+  width: 1.65rem;
+  height: 1.65rem;
   border-radius: 5px;
 }
 
+.xi-badge.xi-sm .xi {
+  width: 1rem;
+  height: 1rem;
+}
+
 .xi-badge.xi-md {
-  width: 26px;
-  height: 26px;
+  width: 1.95rem;
+  height: 1.95rem;
   border-radius: 6px;
+}
+
+.xi-badge.xi-md .xi {
+  width: 1.15rem;
+  height: 1.15rem;
 }
 
 .xi-badge.xi-r-common {
@@ -2050,6 +2125,8 @@ textarea {
 }
 
 .tab-xi {
+  width: 1.25em;
+  height: 1.25em;
   opacity: 0.78;
 }
 
@@ -2171,8 +2248,8 @@ textarea {
   gap: 2px;
 }
 .exp-dot {
-  width: 20px;
-  height: 20px;
+  width: 1.5rem;
+  height: 1.5rem;
   border-radius: 50%;
   display: inline-flex;
   align-items: center;
@@ -2194,7 +2271,7 @@ textarea {
   background: rgba(95, 184, 156, 0.16);
 }
 .exp-line {
-  width: 14px;
+  width: 1.1rem;
   height: 2px;
   background: var(--border);
 }
@@ -2222,8 +2299,8 @@ textarea {
   padding: 4px 2px 2px;
 }
 .mq-node {
-  width: 22px;
-  height: 22px;
+  width: 1.65rem;
+  height: 1.65rem;
   border-radius: 50%;
   display: inline-flex;
   align-items: center;
@@ -2299,6 +2376,75 @@ textarea {
   font-weight: 600;
 }
 
+.build-guide-box {
+  margin: 6px 0 4px;
+  padding: 7px 10px;
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--accent-soft) 72%, var(--bg-card));
+  border: 1px solid var(--border-accent);
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+.build-guide-title {
+  font-size: 0.857rem;
+  color: var(--text);
+}
+.build-guide-title strong {
+  color: var(--accent);
+}
+.build-guide-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px;
+  font-size: 0.786rem;
+}
+.chip.chip-xs {
+  padding: 1px 7px;
+  font-size: 0.75rem;
+}
+.affix-tag.is-fit {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 1px rgba(212, 175, 106, 0.22);
+}
+.affix-tag .fit-dot {
+  color: var(--accent);
+  margin-right: 2px;
+}
+.card.is-rec {
+  border-color: var(--border-accent);
+}
+.sim-result-line {
+  font-size: 0.75rem;
+  padding: 3px 7px;
+  margin-top: 2px;
+  border-radius: 5px;
+  background: rgba(110, 174, 240, 0.10);
+  border: 1px solid rgba(110, 174, 240, 0.28);
+  color: var(--text);
+}
+.affix-tag.is-innate {
+  color: var(--jade);
+  border-color: var(--jade);
+  background: rgba(95, 184, 156, 0.14);
+  font-weight: 600;
+}
+.affix-tag.is-temper,
+.tag.temper-tag {
+  color: #c58af9;
+  border-color: rgba(197, 138, 249, 0.55);
+  background: rgba(197, 138, 249, 0.14);
+  font-weight: 600;
+}
+.btn-temper {
+  color: #c58af9;
+  border-color: rgba(197, 138, 249, 0.45);
+}
+.btn-temper-link {
+  color: #c58af9;
+}
+
 [data-theme="light"] .affix-tag.tier-0 {
   color: #6b21a8;
   border-color: #9333ea;
@@ -2328,4 +2474,369 @@ textarea {
 .dg-pool-line strong {
   color: var(--jade);
   font-weight: 600;
+}
+
+/* === 红尘奇缘视觉区分 & 主线线索低语 === */
+.stage-card.npc-event {
+  border-color: var(--pink);
+  background: linear-gradient(180deg, rgba(226, 149, 179, 0.12), var(--bg-card));
+}
+.stage-card.npc-event .stage-kicker {
+  color: var(--pink);
+}
+.event-npc-head {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  margin-bottom: 0.5rem;
+}
+.event-npc-avatar {
+  width: clamp(48px, 3.8rem, 84px);
+  height: clamp(48px, 3.8rem, 84px);
+  border-radius: 50%;
+  object-fit: cover;
+  border: 1.5px solid var(--pink);
+  flex-shrink: 0;
+  background: var(--bg-soft);
+}
+.rumor-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  color: var(--pink);
+  border: 1px solid rgba(226, 149, 179, 0.45);
+  background: rgba(226, 149, 179, 0.12);
+  white-space: nowrap;
+}
+.clue-whisper {
+  margin: 8px 0 2px;
+  padding: 8px 10px;
+  border-radius: 6px;
+  border-left: 3px solid var(--accent);
+  background: var(--accent-soft);
+  font-size: 0.857rem;
+}
+.clue-whisper-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 0.786rem;
+  font-weight: 700;
+  color: var(--accent);
+  margin-bottom: 3px;
+}
+.clue-whisper p {
+  margin: 0;
+  color: var(--text);
+  line-height: 1.55;
+}
+
+/* === 浑天罗盘星盘：旋转刻度、扇形放大与动效 === */
+.talent-svg-wrap {
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+}
+.talent-svg-wrap.is-dragging {
+  cursor: grabbing;
+}
+.talent-svg-wrap.is-dragging #talent-wheel,
+.talent-svg-wrap.is-dragging .talent-upright {
+  transition: none !important;
+}
+#talent-camera {
+  transform-origin: 500px 360px;
+  transition: transform 0.48s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
+}
+#talent-wheel {
+  transform-origin: 500px 360px;
+  transition: transform 0.34s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
+}
+#talent-wedge,
+#talent-needle {
+  transition: opacity 0.34s ease, fill 0.34s ease, stroke 0.34s ease;
+}
+.talent-upright {
+  transition: transform 0.34s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.talent-node,
+.talent-edge {
+  transition: opacity 0.35s ease;
+}
+.talent-node.is-dimmed {
+  opacity: 0.2;
+}
+.talent-edge.is-dimmed {
+  opacity: 0.14;
+}
+.talent-node [data-small-only="1"] {
+  opacity: 0;
+  transition: opacity 0.28s ease;
+}
+.talent-node.show-small-label [data-small-only="1"] {
+  opacity: 1;
+}
+.talent-edge.is-ready {
+  stroke-dasharray: 6 5;
+  animation: edge-flow 1.8s linear infinite;
+}
+@keyframes edge-flow {
+  from { stroke-dashoffset: 22; }
+  to { stroke-dashoffset: 0; }
+}
+.astrolabe-outer-spin {
+  animation: astrolabe-spin 110s linear infinite;
+}
+@keyframes astrolabe-spin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+.star-burst {
+  fill: none;
+  stroke-width: 3;
+  pointer-events: none;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: star-burst 0.72s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+@keyframes star-burst {
+  0% { transform: scale(0.8); opacity: 0.95; stroke-width: 4; }
+  100% { transform: scale(2.8); opacity: 0; stroke-width: 0.5; }
+}
+
+.talent-dial-bar {
+  position: absolute;
+  bottom: 10px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 12;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--bg-elev) 88%, transparent);
+  backdrop-filter: blur(8px);
+  border: 1px solid var(--border-accent);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.38);
+  max-width: calc(100% - 20px);
+  flex-wrap: wrap;
+  justify-content: center;
+}
+.dial-readout {
+  font-size: 0.857rem;
+  font-weight: 700;
+  color: var(--accent);
+  min-width: 7.8rem;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.5px;
+}
+.dial-sep {
+  width: 1px;
+  height: 1.1rem;
+  background: var(--border);
+}
+.dial-zoom-wrap {
+  display: inline-flex;
+  align-items: center;
+}
+.dial-zoom-wrap .vol-range {
+  width: 5.5rem;
+}
+
+/* === IdlePOE 风格装备浏览与炼器台 === */
+.build-guide-bar {
+  border: 1px solid var(--border-accent);
+  border-radius: 8px;
+  background: linear-gradient(180deg, var(--accent-soft), var(--bg-card));
+  padding: 7px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.build-guide-bar-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.build-guide-expand {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding-top: 5px;
+  border-top: 1px dashed var(--border);
+}
+
+.rarity-bar-common { border-left: 3px solid var(--rarity-common, #9aa3b0) !important; }
+.rarity-bar-spirit { border-left: 3px solid var(--rarity-spirit, #5fa8ff) !important; }
+.rarity-bar-mystic { border-left: 3px solid var(--rarity-mystic, #b57aff) !important; }
+.rarity-bar-earth  { border-left: 3px solid var(--rarity-earth, #e8b84b) !important; }
+.rarity-bar-relic  { border-left: 3px solid var(--rarity-relic, #e66a5c) !important; }
+
+.equip-grid-compact {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+@media (max-width: 540px) {
+  .equip-grid-compact {
+    grid-template-columns: 1fr;
+  }
+}
+.equip-slot-compact {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  padding: 7px 9px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+.equip-slot-compact.filled {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.02), var(--bg-card));
+}
+.equip-slot-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 2px;
+  padding-top: 3px;
+  border-top: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+.loot-filter-panel {
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  background: var(--bg-soft);
+  padding: 7px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 0.786rem;
+}
+.gear-toolbar-row {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  flex-wrap: wrap;
+}
+.gear-card {
+  gap: 5px;
+  padding: 8px 10px;
+}
+.gear-card-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  flex-wrap: wrap;
+  padding-top: 4px;
+  border-top: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+/* 炼器台弹窗 */
+.craft-modal-card {
+  width: min(46rem, 95vw);
+  max-height: 90dvh;
+  display: flex;
+  flex-direction: column;
+}
+.craft-modal-body {
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px 14px 18px;
+}
+.craft-hero-card {
+  border: 1px solid var(--border-accent);
+  border-radius: 8px;
+  background: linear-gradient(180deg, var(--accent-soft), var(--bg-card));
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+.craft-compare-box {
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  background: var(--bg-soft);
+  padding: 8px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  font-size: 0.821rem;
+}
+.craft-ops-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(11.5rem, 1fr));
+  gap: 8px;
+}
+.craft-op-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  padding: 8px 10px;
+  border-radius: 7px;
+  border: 1px solid var(--border);
+  background: var(--bg-card);
+  color: var(--text);
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 0.15s, background 0.15s;
+}
+.craft-op-btn:hover:not(:disabled) {
+  border-color: var(--accent);
+  background: var(--bg-soft);
+}
+.craft-op-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+.craft-op-title {
+  font-weight: 700;
+  font-size: 0.857rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  gap: 6px;
+}
+.craft-op-sub {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+  line-height: 1.35;
+}
+.craft-op-btn.is-jade { border-color: rgba(89, 198, 152, 0.45); }
+.craft-op-btn.is-blue { border-color: rgba(95, 168, 255, 0.45); }
+.craft-op-btn.is-temper { border-color: rgba(232, 132, 92, 0.55); background: rgba(232, 132, 92, 0.08); }
+.craft-util-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding-top: 6px;
+  border-top: 1px dashed var(--border);
+}
+.craft-help-box {
+  font-size: 0.786rem;
+  color: var(--text-muted);
+  line-height: 1.55;
+  padding: 6px 9px;
+  border-radius: 6px;
+  background: var(--bg-soft);
+  border: 1px solid var(--border);
 }

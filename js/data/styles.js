@@ -147,11 +147,11 @@
   Data.SUFFIX_AFFIXES = Data.AFFIXES.filter((a) => a.slot === 'suffix');
 
   Data.REFORGE_COST = {
-    common: 20,
-    spirit: 60,
-    mystic: 180,
-    earth: 480,
-    relic: 260
+    common: 35,
+    spirit: 140,
+    mystic: 520,
+    earth: 1800,
+    relic: 900
   };
 
   Data.getAffixDef = function (id) {

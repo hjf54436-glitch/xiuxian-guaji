@@ -148,14 +148,20 @@
 
   Data.ITEMS = {};
   Data.ITEM_LIST = items;
-  items.forEach((it) => { Data.ITEMS[it.id] = it; });
+  items.forEach((it) => {
+    // 配合高频掉装，下调装备回收价，避免自动卖装导致灵石过剩
+    if (it.type === 'equip' && it.sell > 0 && !it.uniqueEffect) {
+      it.sell = Math.max(6, Math.round(it.sell * 0.45));
+    }
+    Data.ITEMS[it.id] = it;
+  });
 
-  // 坊市定价倍率（不影响出售价 sell，避免刷装卖钱通胀；配合定时刷新与限购，杜绝靠坊市直达化神）
+  // 坊市定价倍率（不影响出售价 sell，配合定时刷新与限购，杜绝靠坊市直达化神）
   Data.SHOP_PRICE_MULT = {
-    common: 2.2,
-    spirit: 3.5,
-    mystic: 3.8,
-    earth: 5.0
+    common: 2.8,
+    spirit: 4.5,
+    mystic: 5.8,
+    earth: 7.5
   };
 
   Data.SHOP_REQ_REALM = {

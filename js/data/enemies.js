@@ -229,12 +229,32 @@
     zone_star: 920,
     zone_sky: 1650
   };
+  const zoneStoneScale = {
+    zone_qingyun: 0.75,
+    zone_canglan: 0.70,
+    zone_luoxia: 0.65,
+    zone_chiyan: 0.60,
+    zone_mine: 0.55,
+    zone_thunder: 0.52,
+    zone_frost: 0.48,
+    zone_qingqiu: 0.42,
+    zone_star: 0.38,
+    zone_sky: 0.34
+  };
   Data.ZONES.forEach((z) => {
     const sc = zoneStatScale[z.id] || 1;
     const eb = zoneExpBase[z.id] || 10;
+    const stSc = zoneStoneScale[z.id] || 0.7;
     z.enemies.forEach((eid, idx) => {
       const e = Data.ENEMIES[eid];
-      if (!e || e.id === 'en_boar') return;
+      if (!e) return;
+      if (Array.isArray(e.stones)) {
+        e.stones = [
+          Math.max(3, Math.round(e.stones[0] * stSc)),
+          Math.max(5, Math.round(e.stones[1] * stSc))
+        ];
+      }
+      if (e.id === 'en_boar') return;
       e.hp = Math.round(e.hp * sc);
       e.atk = Math.round(e.atk * (1 + (sc - 1) * 0.72));
       e.def = Math.round(e.def * (1 + (sc - 1) * 0.65));

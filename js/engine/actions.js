@@ -8,8 +8,8 @@
       if (next && (state.activeEvent || state.activeDungeon)) {
         return { ok: false, msg: '请先处理完眼前的奇遇或撤出秘境，再开启托管。' };
       }
-      if (next && state.activeExpedition && state.activeExpedition.phase !== 'event') {
-        state.activeExpedition = null;
+      if (next && state.journey && state.journey.open) {
+        state.journey = null;
       }
       if (state.idle.enabled === next) return { ok: true, enabled: next };
       state.idle.enabled = next;
@@ -52,10 +52,6 @@
     setZone(state, zoneId) {
       const zone = Data.getZone(zoneId);
       if (!zone) return { ok: false, msg: '未知区域' };
-      if (state.player.realmIndex < zone.reqRealm) {
-        const req = Data.getRealm(zone.reqRealm).name;
-        return { ok: false, msg: `需达到【${req}】方可前往${zone.name}。` };
-      }
       if (!Engine.isZoneCleared(state, zone.id)) {
         return { ok: false, msg: `需先通过【叩关试炼】击败${zone.name}镇守，方可在此挂机！` };
       }
@@ -82,9 +78,10 @@
     challengeZoneGuardian(state, zoneId) {
       const zone = Data.getZone(zoneId);
       if (!zone) return { ok: false, msg: '未知区域' };
-      if (state.player.realmIndex < zone.reqRealm) {
-        const req = Data.getRealm(zone.reqRealm).name;
-        return { ok: false, msg: `需达到【${req}】方可叩关。` };
+      const zones = Data.ZONES || [];
+      const zIdx = zones.findIndex((z) => z.id === zone.id);
+      if (zIdx > 0 && state.player.realmIndex < (zone.reqRealm || 0) && !Engine.isZoneCleared(state, zones[zIdx - 1].id)) {
+        return { ok: false, msg: `需先击败上一境【${zones[zIdx - 1].name}】镇守，方可越级叩关。` };
       }
       if (Engine.isZoneCleared(state, zone.id)) {
         return Engine.Actions.setZone(state, zone.id);
@@ -225,6 +222,22 @@
       return { ok: true };
     },
 
+    equipRecommendedGear(state) {
+      if (!Engine.getRecommendedGear) return { ok: false, msg: '暂不支持推荐换装。' };
+      const prof = Engine.analyzePlayerBuild(state);
+      const rec = Engine.getRecommendedGear(state, prof);
+      if (!rec.list.length) return { ok: false, msg: '当前各部位已穿戴契合度最高的装备。' };
+      const names = [];
+      rec.list.forEach((item) => {
+        state.equipment[item.slot] = item.gear.uid;
+        names.push(Engine.getGearDisplayName(item.gear));
+      });
+      Engine.resetIdleRetreat(state);
+      Engine.recalcStats(state, false);
+      Engine.addLog(state, 'loot', `【推荐换装】按【${prof.label}】更换 ${rec.list.length} 件装备：${names.join('、')}。`);
+      return { ok: true, count: rec.list.length, names };
+    },
+
     unequip(state, slot) {
       const cur = state.equipment[slot];
       if (!cur) return;
@@ -243,41 +256,82 @@
     toggleLockAffix(state, uid, affixId) {
       const gear = Engine.getGear(state, uid);
       if (!gear || !affixId) return;
+      if (gear.tempered) return;
+      if (gear.innateAffixId && gear.innateAffixId === affixId) return; // 天成灵纹天然永固，不占手动锁位
       if (!gear.affixes.some((a) => a.id === affixId)) return;
       gear.lockedAffixId = gear.lockedAffixId === affixId ? null : affixId;
     },
 
+    _trySpiritResonance(state, gear, targetAffixes) {
+      const ins = (state.computed && state.computed.ins) || 10;
+      const prob = Utils.clamp(0.12 + Math.max(0, ins - 10) * 0.004, 0.12, 0.24);
+      if (!Utils.chance(prob)) return { triggered: false };
+      let upgraded = null;
+      const list = Array.isArray(targetAffixes) && targetAffixes.length ? targetAffixes : (gear.affixes || []);
+      const cand = list.find((a) => (a.tier !== undefined ? a.tier : 4) > 1);
+      if (cand) {
+        const def = Data.getAffixDef(cand.id);
+        const range = def && def.ranges && def.ranges[gear.rarity];
+        if (range) {
+          const [mn, mx] = range;
+          const low = mn + (mx - mn) * 0.82;
+          cand.value = def.pct ? Number(Utils.randFloat(low, mx).toFixed(3)) : Utils.randInt(Math.round(low), Math.round(mx));
+          cand.tier = Engine.calcAffixTier(def, gear.rarity, cand.value);
+          upgraded = cand;
+        }
+      }
+      return { triggered: true, upgraded };
+    },
+
     reforgeGear(state, uid, mode) {
-      // mode: 'all' | 'prefix' | 'suffix'（自动保留 lockedAffixId 对应的单条词条）
+      // mode: 'all' | 'prefix' | 'suffix'（保留天成灵纹 innateAffixId + 手动锁 lockedAffixId）
       const gear = Engine.getGear(state, uid);
       if (!gear) return { ok: false, msg: '装备不存在' };
+      Engine.ensureGearSpirit(gear);
+      if (gear.tempered) return { ok: false, msg: '该法器已经历兵解淬火彻底定型，不可再祭炼。' };
       const which = mode || 'all';
-      const costs = Engine.getCraftCosts(state, gear.rarity);
+      const costs = Engine.getCraftCosts(state, gear.rarity, gear);
       const cost = which === 'all' ? costs.all : costs.half;
-      if (state.player.stones < cost) return { ok: false, msg: `洗练需灵石 ${cost}。` };
+      const potCost = which === 'all' ? costs.potAll : costs.potHalf;
+      if (gear.spiritPot < potCost) {
+        return { ok: false, msg: `器韵不足（需 ${potCost}，余 ${gear.spiritPot}）。可升阶回补、淬火一搏或进器炉融合！` };
+      }
+      if (state.player.stones < cost) return { ok: false, msg: `祭炼需灵石 ${cost}。` };
       state.player.stones -= cost;
 
-      const lockedAf = gear.lockedAffixId ? gear.affixes.find((a) => a.id === gear.lockedAffixId) : null;
+      const innateAf = gear.innateAffixId ? gear.affixes.find((a) => a.id === gear.innateAffixId) : null;
+      const lockedAf = (gear.lockedAffixId && gear.lockedAffixId !== gear.innateAffixId)
+        ? gear.affixes.find((a) => a.id === gear.lockedAffixId)
+        : null;
+      const pinned = [innateAf, lockedAf].filter(Boolean);
+      let rolledFresh = [];
 
       if (which === 'all') {
         const fresh = Engine.rollAffixes(gear.rarity);
-        if (lockedAf) {
-          const withoutSame = fresh.filter((a) => a.id !== lockedAf.id);
+        if (pinned.length > 0) {
           const cap = Data.RARITY_AFFIX_CAPS[gear.rarity] || { maxPre: 1, maxSuf: 1 };
-          const maxForSlot = lockedAf.slot === 'prefix' ? cap.maxPre : cap.maxSuf;
-          const sameSlot = withoutSame.filter((a) => a.slot === lockedAf.slot);
-          if (sameSlot.length >= maxForSlot) {
-            const dropIdx = withoutSame.indexOf(sameSlot[sameSlot.length - 1]);
-            if (dropIdx !== -1) withoutSame.splice(dropIdx, 1);
+          const out = [...pinned];
+          const usedIds = new Set(out.map((a) => a.id));
+          let pre = out.filter((a) => a.slot === 'prefix').length;
+          let suf = out.filter((a) => a.slot === 'suffix').length;
+          for (const af of fresh) {
+            if (usedIds.has(af.id)) continue;
+            if (af.slot === 'prefix' && pre >= cap.maxPre) continue;
+            if (af.slot === 'suffix' && suf >= cap.maxSuf) continue;
+            out.push(af);
+            rolledFresh.push(af);
+            usedIds.add(af.id);
+            if (af.slot === 'prefix') pre++; else suf++;
           }
-          gear.affixes = [lockedAf, ...withoutSame];
+          gear.affixes = out;
         } else {
           gear.affixes = fresh;
+          rolledFresh = fresh;
         }
-        Engine.addLog(state, 'loot', `花费 ${cost} 灵石重铸【${Engine.getGearDisplayName(gear)}】${lockedAf ? '（已保留锁定词条）' : ''}！`);
       } else {
         const keepSlot = which === 'prefix' ? 'suffix' : 'prefix';
-        const kept = (gear.affixes || []).filter((a) => a.slot === keepSlot || (lockedAf && a.id === lockedAf.id));
+        const pinnedIds = new Set(pinned.map((a) => a.id));
+        const kept = (gear.affixes || []).filter((a) => a.slot === keepSlot || pinnedIds.has(a.id));
         const cap = Data.RARITY_AFFIX_CAPS[gear.rarity] || { maxPre: 1, maxSuf: 1 };
         const maxNew = which === 'prefix' ? cap.maxPre : cap.maxSuf;
         const alreadyInWhich = kept.filter((a) => a.slot === which).length;
@@ -285,22 +339,31 @@
         const targetCount = Math.max(1, Math.min(maxNew, oldCount || 1));
         const needRoll = Math.max(0, targetCount - alreadyInWhich);
         const exclude = new Set(kept.map((a) => a.id));
-        const fresh = [];
         for (let i = 0; i < needRoll; i++) {
           const af = Engine.rollOneAffix(which, gear.rarity, exclude);
-          if (af) fresh.push(af);
+          if (af) rolledFresh.push(af);
         }
-        gear.affixes = [...kept, ...fresh];
-        const label = which === 'prefix' ? '前缀' : '后缀';
-        Engine.addLog(state, 'loot', `花费 ${cost} 灵石洗练【${label}】，获得【${Engine.getGearDisplayName(gear)}】！`);
+        gear.affixes = [...kept, ...rolledFresh];
       }
+
+      const res = Engine.Actions._trySpiritResonance(state, gear, rolledFresh);
+      if (!res.triggered) {
+        gear.spiritPot = Math.max(0, gear.spiritPot - potCost);
+      }
+      gear.craftCount = (gear.craftCount || 0) + 1;
+      const pinNote = pinned.length === 2 ? '（双锁保住天成+锁定词条）' : innateAf ? '（保留天成灵纹）' : lockedAf ? '（保留锁定词条）' : '';
+      const resNote = res.triggered ? ' ✦【器灵共鸣】未损器韵' + (res.upgraded ? '且词条跃升 T1！' : '！') : `（耗器韵 ${potCost}，余 ${gear.spiritPot}）`;
+      const actLabel = which === 'all' ? '重铸' : which === 'prefix' ? '洗练前缀' : '洗练后缀';
+      Engine.addLog(state, res.triggered ? 'break' : 'loot', `花费 ${cost} 灵石${actLabel}【${Engine.getGearDisplayName(gear)}】${pinNote}${resNote}`);
       Engine.recalcStats(state, false);
-      return { ok: true, cost };
+      return { ok: true, cost, resonance: res.triggered, spiritPot: gear.spiritPot };
     },
 
     upgradeGearRarity(state, uid) {
       const gear = Engine.getGear(state, uid);
       if (!gear) return { ok: false, msg: '装备不存在' };
+      Engine.ensureGearSpirit(gear);
+      if (gear.tempered) return { ok: false, msg: '已淬火定型的法器不可再升阶。' };
       const order = Data.RARITY_ORDER || ['common', 'spirit', 'mystic', 'earth'];
       const idx = order.indexOf(gear.rarity);
       if (idx === -1 || idx >= order.length - 1) return { ok: false, msg: '该装备已达最高品质或不可升阶。' };
@@ -315,41 +378,133 @@
       Engine.removeItem(state, cfg.matId, cfg.matQty);
       const oldRarity = gear.rarity;
       gear.rarity = nextRarity;
-      // 按原区间比例平滑缩放现有词条数值到新品质区间（保住 T 阶！）
+      // 按原区间比例平滑缩放现有词条数值到新品质区间（保留 T0 超阶！）
       gear.affixes = gear.affixes.map((af) => {
         const def = Data.getAffixDef(af.id);
         if (!def || !def.ranges[oldRarity] || !def.ranges[nextRarity]) return af;
         const [oMin, oMax] = def.ranges[oldRarity];
         const [nMin, nMax] = def.ranges[nextRarity];
+        if (af.tier === 0) {
+          const val = def.pct ? Number((nMax * 1.20).toFixed(3)) : Math.round(nMax * 1.20);
+          return { ...af, value: val, tier: 0 };
+        }
         const ratio = Utils.clamp((af.value - oMin) / Math.max(0.0001, oMax - oMin), 0.1, 1);
         const val = def.pct
           ? Number((nMin + (nMax - nMin) * ratio).toFixed(3))
           : Math.round(nMin + (nMax - nMin) * ratio);
         return { ...af, value: val, tier: Engine.calcAffixTier(def, nextRarity, val) };
       });
+      // 破阶重焕灵性：提高器韵上限并回补 +12 器韵
+      const [, nextMax] = Engine.SPIRIT_POT_RANGES[nextRarity] || [30, 44];
+      gear.maxSpiritPot = Math.max(gear.maxSpiritPot, Math.min(nextMax, gear.maxSpiritPot + 10));
+      gear.spiritPot = Math.min(gear.maxSpiritPot, gear.spiritPot + 12);
       Engine.recalcStats(state, false);
-      Engine.addLog(state, 'break', `【法器升阶】【${Engine.getGearDisplayName(gear)}】成功晋升为【${global.XianTu.RARITY[nextRarity].name}】！词条数值全面跃升。`);
-      return { ok: true, nextRarity };
+      Engine.addLog(state, 'break', `【法器升阶】【${Engine.getGearDisplayName(gear)}】晋升为【${global.XianTu.RARITY[nextRarity].name}】！词条跃升并重焕器韵 +12（当前 ${gear.spiritPot}/${gear.maxSpiritPot}）。`);
+      return { ok: true, nextRarity, spiritPot: gear.spiritPot };
     },
 
     augmentGear(state, uid) {
       const gear = Engine.getGear(state, uid);
       if (!gear) return { ok: false, msg: '装备不存在' };
+      Engine.ensureGearSpirit(gear);
+      if (gear.tempered) return { ok: false, msg: '已淬火定型的法器不可再增幅。' };
       const info = Engine.getGearSlotCounts(gear);
       if (!info.hasOpenSlot) return { ok: false, msg: '该装备前/后缀槽位已满。' };
-      const cost = Engine.getCraftCosts(state, gear.rarity).augment;
-      if (state.player.stones < cost) return { ok: false, msg: `增幅铭刻需灵石 ${cost}。` };
+      const costs = Engine.getCraftCosts(state, gear.rarity, gear);
+      if (gear.spiritPot < costs.potAug) {
+        return { ok: false, msg: `增幅铭刻需器韵 ${costs.potAug}（余 ${gear.spiritPot}）。` };
+      }
+      if (state.player.stones < costs.augment) return { ok: false, msg: `增幅铭刻需灵石 ${costs.augment}。` };
       const canPre = info.pre < info.maxPre;
       const canSuf = info.suf < info.maxSuf;
       const pickSlot = (canPre && canSuf) ? (Utils.chance(0.5) ? 'prefix' : 'suffix') : (canPre ? 'prefix' : 'suffix');
       const exclude = new Set((gear.affixes || []).map((a) => a.id));
       const added = Engine.rollOneAffix(pickSlot, gear.rarity, exclude);
       if (!added) return { ok: false, msg: '无可用新词条。' };
-      state.player.stones -= cost;
+      state.player.stones -= costs.augment;
       gear.affixes.push(added);
+      const res = Engine.Actions._trySpiritResonance(state, gear, [added]);
+      if (!res.triggered) gear.spiritPot = Math.max(0, gear.spiritPot - costs.potAug);
+      gear.craftCount = (gear.craftCount || 0) + 1;
       Engine.recalcStats(state, false);
-      Engine.addLog(state, 'loot', `花费 ${cost} 灵石为【${Engine.getGearDisplayName(gear)}】增幅铭刻了一条新${pickSlot === 'prefix' ? '前缀' : '后缀'}（T${added.tier}）！`);
-      return { ok: true, cost, added };
+      const resNote = res.triggered ? ' ✦【器灵共鸣】未损器韵！' : `（耗器韵 ${costs.potAug}，余 ${gear.spiritPot}）`;
+      Engine.addLog(state, res.triggered ? 'break' : 'loot', `花费 ${costs.augment} 灵石为【${Engine.getGearDisplayName(gear)}】增幅铭刻了一条新${pickSlot === 'prefix' ? '前缀' : '后缀'}（T${added.tier}）${resNote}`);
+      return { ok: true, cost: costs.augment, added, resonance: res.triggered };
+    },
+
+    // 修仙特色：兵解淬火（每件限 1 次，不耗器韵，引天雷做终极一搏，完成后彻底定型）
+    temperGear(state, uid) {
+      const gear = Engine.getGear(state, uid);
+      if (!gear) return { ok: false, msg: '装备不存在' };
+      Engine.ensureGearSpirit(gear);
+      if (gear.tempered) return { ok: false, msg: '该法器已经历兵解淬火，无法再次引雷。' };
+      const cost = Engine.getCraftCosts(state, gear.rarity, gear).temper;
+      if (state.player.stones < cost) return { ok: false, msg: `引雷淬火需灵石 ${cost}。` };
+      state.player.stones -= cost;
+      gear.tempered = true;
+      gear.spiritPot = 0;
+
+      const roll = Math.random();
+      let outcomeKind = 'neutral';
+      let detail = '';
+
+      if (roll < 0.30) {
+        // 大吉 · 雷劫成器：50% 诞生天劫铭文 / 50% 某条词条升华为 T0 超阶
+        outcomeKind = 'jackpot';
+        const nonT0 = (gear.affixes || []).filter((a) => (a.tier !== undefined ? a.tier : 4) > 0);
+        if (nonT0.length > 0 && Utils.chance(0.45)) {
+          const target = nonT0.slice().sort((a, b) => (a.tier !== undefined ? a.tier : 4) - (b.tier !== undefined ? b.tier : 4))[0];
+          const def = Data.getAffixDef(target.id);
+          const range = def && def.ranges && def.ranges[gear.rarity];
+          if (range) {
+            target.value = def.pct ? Number((range[1] * 1.22).toFixed(3)) : Math.round(range[1] * 1.22);
+            target.tier = 0;
+            detail = `词条【${def.name}】渡劫蜕变为 T0 超阶！`;
+          }
+        }
+        if (!detail) {
+          const tpl = Utils.pick(Engine.TEMPER_AFFIX_POOL);
+          const [mn, mx] = tpl.ranges[gear.rarity] || tpl.ranges.spirit;
+          const val = tpl.pct ? Number(Utils.randFloat(mn, mx).toFixed(3)) : Utils.randInt(mn, mx);
+          gear.corruptAffix = { id: tpl.id, name: tpl.name, stat: tpl.stat, value: val };
+          const pctStr = tpl.pct ? `${Math.round(val * 100)}%` : String(val);
+          detail = `额外凝结天劫铭文【天劫·${tpl.name}】(+${pctStr})！`;
+        }
+        Engine.addLog(state, 'break', `⚡【兵解淬火·大吉】天雷淬器成灵！【${Engine.getGearDisplayName(gear)}】${detail}`);
+      } else if (roll < 0.60) {
+        // 吉 · 灵韵重焕：全部词条数值 +12%
+        outcomeKind = 'good';
+        gear.affixes = (gear.affixes || []).map((af) => {
+          const def = Data.getAffixDef(af.id);
+          const newVal = (def && def.pct) ? Number((af.value * 1.12).toFixed(3)) : Math.max(af.value + 1, Math.round(af.value * 1.12));
+          const newTier = af.tier === 0 ? 0 : (def ? Engine.calcAffixTier(def, gear.rarity, newVal) : af.tier);
+          return { ...af, value: newVal, tier: newTier };
+        });
+        detail = '全部词条数值跃升 +12% 并彻底定型！';
+        Engine.addLog(state, 'break', `⚡【兵解淬火·吉】【${Engine.getGearDisplayName(gear)}】受雷火洗礼，${detail}`);
+      } else if (roll < 0.82) {
+        // 平 · 器身定型
+        outcomeKind = 'neutral';
+        detail = '雷火散去，法器无损亦无增，就此定型。';
+        Engine.addLog(state, 'loot', `⚡【兵解淬火·平】【${Engine.getGearDisplayName(gear)}】${detail}`);
+      } else {
+        // 凶 · 雷火反噬：随机一条非天成词条衰减 25%
+        outcomeKind = 'bad';
+        const cand = (gear.affixes || []).filter((a) => a.id !== gear.innateAffixId);
+        const target = Utils.pick(cand.length ? cand : (gear.affixes || []));
+        if (target) {
+          const def = Data.getAffixDef(target.id);
+          target.value = (def && def.pct) ? Number((target.value * 0.75).toFixed(3)) : Math.max(1, Math.round(target.value * 0.75));
+          target.tier = def ? Engine.calcAffixTier(def, gear.rarity, target.value) : 4;
+          detail = `雷火反噬，词条【${(def && def.name) || target.stat}】灵性受损衰减 25% 并定型！`;
+        } else {
+          detail = '雷火反噬，法器灵性受损就此定型！';
+        }
+        Engine.addLog(state, 'combat', `⚡【兵解淬火·凶】【${Engine.getGearDisplayName(gear)}】${detail}`);
+      }
+
+      Engine.recalcStats(state, false);
+      return { ok: true, outcomeKind, detail, cost };
     },
 
     sellGear(state, uid) {
@@ -490,6 +645,22 @@
       return { ok: true, used, name: item.name, stoppedMsg: lastErr };
     },
 
+    toggleLockItem(state, itemId) {
+      if (!itemId || !Data.ITEMS[itemId]) return { ok: false };
+      if (!Array.isArray(state.lockedItems)) state.lockedItems = [];
+      const idx = state.lockedItems.indexOf(itemId);
+      if (idx >= 0) {
+        state.lockedItems.splice(idx, 1);
+        return { ok: true, locked: false };
+      }
+      state.lockedItems.push(itemId);
+      return { ok: true, locked: true };
+    },
+
+    isItemLocked(state, itemId) {
+      return Boolean(state && Array.isArray(state.lockedItems) && state.lockedItems.includes(itemId));
+    },
+
     sellDuplicateBooksAndRunes(state) {
       let count = 0;
       let total = 0;
@@ -497,11 +668,12 @@
       (state.inventory || []).forEach((entry) => {
         const it = Data.ITEMS[entry.id];
         if (!it || entry.count <= 0) return;
+        if (Engine.Actions.isItemLocked(state, it.id)) return;
         const isDup = (it.type === 'book' && state.skills.owned[it.skillId]) ||
           (it.type === 'support' && state.skills.unlockedSupports.includes(it.supportId));
         if (isDup) toSell.push({ id: it.id, qty: entry.count, sell: it.sell || 1 });
       });
-      if (toSell.length === 0) return { ok: false, msg: '暂无多余的已学秘籍或符文。' };
+      if (toSell.length === 0) return { ok: false, msg: '暂无可清理的未锁定已学秘籍或符文。' };
       toSell.forEach((x) => {
         Engine.removeItem(state, x.id, x.qty);
         count += x.qty;
@@ -512,9 +684,64 @@
       return { ok: true, count, total };
     },
 
+    sellBooksByRarity(state, targetRarity, upTo) {
+      const rOrder = Data.RARITY_ORDER || ['common', 'spirit', 'mystic', 'earth'];
+      const rarity = targetRarity || 'common';
+      const maxIdx = rOrder.indexOf(rarity);
+      if (maxIdx < 0) return { ok: false, msg: '未知品阶。' };
+      const keepUnlearned = !state.settings || state.settings.keepUnlearnedBooks !== false;
+      const toSell = [];
+      let skippedUnlearned = 0;
+      let skippedLocked = 0;
+      (state.inventory || []).forEach((entry) => {
+        const it = Data.ITEMS[entry.id];
+        if (!it || entry.count <= 0) return;
+        if (it.type !== 'book' && it.type !== 'support') return;
+        const rIdx = rOrder.indexOf(it.rarity || 'common');
+        if (rIdx < 0) return;
+        const match = upTo ? (rIdx <= maxIdx) : (it.rarity === rarity);
+        if (!match) return;
+        if (Engine.Actions.isItemLocked(state, it.id)) {
+          skippedLocked += entry.count;
+          return;
+        }
+        const isOwned = (it.type === 'book' && Boolean(state.skills.owned[it.skillId])) ||
+          (it.type === 'support' && state.skills.unlockedSupports.includes(it.supportId));
+        if (keepUnlearned && !isOwned) {
+          skippedUnlearned += entry.count;
+          return;
+        }
+        toSell.push({ id: it.id, qty: entry.count, sell: it.sell || 1 });
+      });
+      const rName = (global.XianTu.RARITY[rarity] && global.XianTu.RARITY[rarity].name) || rarity;
+      const scopeLabel = (upTo && maxIdx > 0) ? `${rName}及以下` : rName;
+      if (toSell.length === 0) {
+        const hints = [];
+        if (skippedLocked > 0) hints.push(`已锁 ${skippedLocked} 件`);
+        if (skippedUnlearned > 0) hints.push(`未学 ${skippedUnlearned} 件`);
+        const hint = hints.length ? `（跳过：${hints.join('、')}）` : '';
+        return { ok: false, msg: `没有可清理的${keepUnlearned ? '已学' : ''}${scopeLabel}秘籍/符文${hint}。` };
+      }
+      let count = 0;
+      let total = 0;
+      toSell.forEach((x) => {
+        Engine.removeItem(state, x.id, x.qty);
+        count += x.qty;
+        total += x.sell * x.qty;
+      });
+      state.player.stones += total;
+      const skips = [];
+      if (skippedUnlearned > 0) skips.push(`${skippedUnlearned} 件未学`);
+      if (skippedLocked > 0) skips.push(`${skippedLocked} 件已锁`);
+      const skipNote = skips.length ? `，已跳过 ${skips.join('、')}` : '';
+      Engine.addLog(state, 'loot', `一键清理${scopeLabel}秘籍/符文共 ${count} 件，得灵石 +${total}${skipNote}。`);
+      return { ok: true, count, total, skippedUnlearned, skippedLocked };
+    },
+
     sellItem(state, itemId, qty) {
       const item = Data.ITEMS[itemId];
       if (!item) return { ok: false };
+      if (Engine.Actions.isItemLocked(state, itemId)) return { ok: false, msg: '该物品已锁定，请先解锁再出售。' };
       const have = Engine.getItemCount(state, itemId);
       const n = Math.min(have, qty || 1);
       if (n <= 0) return { ok: false };
@@ -525,18 +752,24 @@
       return { ok: true, gain };
     },
 
-    sellByRarity(state, targetRarity) {
+    sellByRarity(state, targetRarity, upTo) {
+      const rOrder = Data.RARITY_ORDER || ['common', 'spirit', 'mystic', 'earth'];
       const rarity = targetRarity || 'common';
       if (rarity === 'relic') return { ok: false, msg: '奇遇异宝不可批量出售。' };
+      const maxIdx = rOrder.indexOf(rarity);
+      if (maxIdx < 0) return { ok: false, msg: '未知品阶。' };
       let total = 0;
       let count = 0;
       const equippedSet = new Set(Object.values(state.equipment).filter(Boolean));
       const keepT1 = state.settings.keepT1OnSell !== false;
       const keptGear = [];
       for (const g of state.gearBag) {
-        const hasT1 = keepT1 && (g.affixes || []).some((a) => (a.tier !== undefined ? a.tier : 4) <= 1);
-        if (g.rarity === rarity && !g.locked && !hasT1 && !equippedSet.has(g.uid)) {
-          const tpl = Data.ITEMS[g.templateId];
+        const tpl = Data.ITEMS[g.templateId];
+        const gIdx = rOrder.indexOf(g.rarity);
+        const matchRarity = gIdx >= 0 && (upTo ? gIdx <= maxIdx : g.rarity === rarity);
+        const hasProtected = keepT1 && (Boolean(g.innateAffixId) || (g.affixes || []).some((a) => (a.tier !== undefined ? a.tier : 4) <= 1));
+        const isUnique = Boolean(tpl && tpl.uniqueEffect);
+        if (matchRarity && !isUnique && !g.locked && !g.tempered && !hasProtected && !equippedSet.has(g.uid)) {
           total += (tpl && tpl.sell) || 10;
           count++;
         } else {
@@ -546,9 +779,10 @@
       state.gearBag = keptGear;
 
       const rName = (global.XianTu.RARITY[rarity] && global.XianTu.RARITY[rarity].name) || rarity;
-      if (count === 0) return { ok: false, msg: `没有可清理的未锁定${rName}装备（灵材已保留用于炼丹）。` };
+      const scopeLabel = (upTo && maxIdx > 0) ? `${rName}及以下` : rName;
+      if (count === 0) return { ok: false, msg: `没有可清理的未锁定${scopeLabel}装备（已保护异宝/已淬火${keepT1 ? '/T0/T1/天成' : ''}）。` };
       state.player.stones += total;
-      Engine.addLog(state, 'loot', `一键清理未锁定${rName}装备共 ${count} 件，得灵石 +${total}。`);
+      Engine.addLog(state, 'loot', `一键清理未锁定${scopeLabel}装备共 ${count} 件，得灵石 +${total}。`);
       return { ok: true, total, count };
     },
 
@@ -607,8 +841,27 @@
       const skill = Data.SKILLS[skillId];
       if (!skill || !state.skills.owned[skillId]) return;
       state.skills.equipped[skill.slot] = skillId;
+      if (Array.isArray(state.skills.archived)) {
+        state.skills.archived = state.skills.archived.filter((id) => id !== skillId);
+      }
       Engine.recalcStats(state, false);
       Engine.addLog(state, 'cult', `改运【${skill.name}】作为${global.XianTu.SKILL_SLOTS[skill.slot]}。`);
+    },
+
+    toggleArchiveSkill(state, skillId) {
+      const skill = Data.SKILLS[skillId];
+      if (!skill || !state.skills.owned[skillId]) return { ok: false, msg: '尚未习得此功法' };
+      if (state.skills.equipped[skill.slot] === skillId) {
+        return { ok: false, msg: '运转中的功法不可归藏，请先切换其他功法。' };
+      }
+      if (!Array.isArray(state.skills.archived)) state.skills.archived = [];
+      const idx = state.skills.archived.indexOf(skillId);
+      if (idx >= 0) {
+        state.skills.archived.splice(idx, 1);
+        return { ok: true, archived: false, skill };
+      }
+      state.skills.archived.push(skillId);
+      return { ok: true, archived: true, skill };
     },
 
     getSkillUpgradeCost(state, skill, lv) {
@@ -675,41 +928,64 @@
       Engine.recalcStats(state, false);
     },
 
+    getTalentCost(nodeOrId) {
+      const node = typeof nodeOrId === 'string' ? (Data.TALENT_MAP && Data.TALENT_MAP[nodeOrId]) : nodeOrId;
+      if (!node || node.kind === 'start') return 0;
+      if (node.kind === 'keystone') return 3;
+      if (node.kind === 'notable') return 2;
+      return 1;
+    },
+
+    getTalentSpentPoints(state) {
+      if (!state || !state.talents) return 0;
+      if (typeof state.talents.spentPoints === 'number' && !Number.isNaN(state.talents.spentPoints)) {
+        return Math.max(0, Math.floor(state.talents.spentPoints));
+      }
+      return Math.max(0, (state.talents.unlocked || ['t_start']).length - 1);
+    },
+
     canUnlockTalent(state, nodeId) {
-      if (!Data.TALENT_MAP[nodeId]) return false;
+      const node = Data.TALENT_MAP[nodeId];
+      if (!node) return false;
       if (state.talents.unlocked.includes(nodeId)) return false;
-      if ((state.talents.points || 0) <= 0) return false;
+      const cost = Engine.Actions.getTalentCost(node);
+      if ((state.talents.points || 0) < cost) return false;
       const adj = Data.TALENT_ADJ[nodeId] || [];
       return adj.some((nid) => state.talents.unlocked.includes(nid));
     },
 
     unlockTalent(state, nodeId) {
-      if (!Engine.Actions.canUnlockTalent(state, nodeId)) {
-        return { ok: false, msg: state.talents.points <= 0 ? '道果天赋点不足' : '需先点亮相邻节点' };
-      }
-      state.talents.points -= 1;
-      state.talents.unlocked.push(nodeId);
       const node = Data.TALENT_MAP[nodeId];
+      if (!node) return { ok: false, msg: '节点不存在' };
+      const cost = Engine.Actions.getTalentCost(node);
+      if (!Engine.Actions.canUnlockTalent(state, nodeId)) {
+        return { ok: false, msg: (state.talents.points || 0) < cost ? `道果天赋点不足（需 ${cost} 点）` : '需先点亮相邻节点' };
+      }
+      state.talents.points -= cost;
+      state.talents.spentPoints = Engine.Actions.getTalentSpentPoints(state) + cost;
+      state.talents.unlocked.push(nodeId);
       Engine.resetIdleRetreat(state);
       Engine.recalcStats(state, false);
-      Engine.addLog(state, 'cult', `在《万象道图》中点亮【${node.name}】！`);
-      return { ok: true, node };
+      Engine.addLog(state, 'cult', `消耗 ${cost} 点天赋，在《万象道图》中点亮【${node.name}】！`);
+      return { ok: true, node, cost };
     },
 
     getTalentResetCost(state) {
-      const spent = Math.max(0, (state.talents && state.talents.unlocked ? state.talents.unlocked.length : 1) - 1);
+      const spent = Engine.Actions.getTalentSpentPoints(state);
       if (spent === 0) return 0;
       if ((state.player && state.player.realmIndex || 0) < 4) return 0; // 筑基前免费洗点
       return Math.max(15, spent * 8);
     },
 
     resetTalents(state) {
-      const spent = Math.max(0, state.talents.unlocked.length - 1);
-      if (spent === 0) return { ok: false, msg: '尚未点亮任何额外天赋节点。' };
+      const extraNodes = Math.max(0, (state.talents.unlocked || ['t_start']).length - 1);
+      const spent = Engine.Actions.getTalentSpentPoints(state);
+      if (extraNodes === 0 && spent === 0) return { ok: false, msg: '尚未点亮任何额外天赋节点。' };
       const cost = Engine.Actions.getTalentResetCost(state);
       if (state.player.stones < cost) return { ok: false, msg: `洗点需灵石 ${cost}。` };
       state.player.stones -= cost;
       state.talents.points += spent;
+      state.talents.spentPoints = 0;
       state.talents.unlocked = ['t_start'];
       Engine.recalcStats(state, false);
       Engine.addLog(state, 'system', cost === 0 ? `筑基前免费重塑道图，返还 ${spent} 点天赋点。` : `花费 ${cost} 灵石重塑道图，返还 ${spent} 点天赋点。`);
@@ -767,7 +1043,10 @@
       if (state.player.realmIndex < sect.reqRealm) {
         return { ok: false, msg: `需达到【${Data.getRealm(sect.reqRealm).name}】方可拜入${sect.name}。` };
       }
-      state.sect = { id: sect.id, contribution: 20, totalContrib: 20, rank: 0, lastStipendAt: 0 };
+      const prevCharges = (state.sect && typeof state.sect.taskCharges === 'number') ? state.sect.taskCharges : (Data.SECT_TASK_MAX || 3);
+      const prevUpdated = (state.sect && Number(state.sect.taskUpdatedAt)) || Date.now();
+      const prevStipend = (state.sect && Number(state.sect.lastStipendAt)) || 0;
+      state.sect = { id: sect.id, contribution: 20, totalContrib: 20, rank: 0, lastStipendAt: prevStipend, taskCharges: prevCharges, taskUpdatedAt: prevUpdated };
       Engine.recalcStats(state, false);
       Engine.addLog(state, 'break', `【拜入宗门】你正式成为【${sect.name}】外门弟子，获赠见面贡献 +20！`);
       return { ok: true, sect };
@@ -779,7 +1058,11 @@
       if (state.player.stones < cost) return { ok: false, msg: `脱离宗门需缴纳 100 灵石遣散费。` };
       const name = Data.getSect(state.sect.id).name;
       state.player.stones -= cost;
-      state.sect = { id: null, contribution: 0, totalContrib: 0, rank: 0, lastStipendAt: 0 };
+      if (Engine.syncSectTasks) Engine.syncSectTasks(state);
+      const keepCharges = state.sect.taskCharges;
+      const keepUpdated = state.sect.taskUpdatedAt;
+      const keepStipend = state.sect.lastStipendAt || 0;
+      state.sect = { id: null, contribution: 0, totalContrib: 0, rank: 0, lastStipendAt: keepStipend, taskCharges: keepCharges, taskUpdatedAt: keepUpdated };
       Engine.recalcStats(state, false);
       Engine.addLog(state, 'system', `你拱手辞别【${name}】，重归自由散修之身。`);
       return { ok: true };
@@ -805,18 +1088,39 @@
 
     sectTask(state) {
       if (!state.sect || !state.sect.id) return { ok: false, msg: '尚未拜入宗门' };
-      const cost = 10;
+      const tk = Engine.syncSectTasks ? Engine.syncSectTasks(state) : { charges: 1, max: 3, nextInSec: 0 };
+      if (tk.charges <= 0) {
+        const m = Math.floor(tk.nextInSec / 60);
+        const s = tk.nextInSec % 60;
+        return { ok: false, msg: `巡山令已用尽，${m > 0 ? `${m}分` : ''}${s}秒后恢复 1 枚。` };
+      }
+      const cost = Data.SECT_TASK_ENERGY || 12;
       if (state.player.energy < cost) return { ok: false, msg: `宗门巡山需精力 ${cost} 点。` };
       state.player.energy -= cost;
-      const contrib = 25;
+      const wasFull = state.sect.taskCharges >= tk.max;
+      state.sect.taskCharges = Math.max(0, state.sect.taskCharges - 1);
+      if (wasFull) state.sect.taskUpdatedAt = Date.now();
+
+      const rank = Data.getSectRank ? Data.getSectRank(state.sect.rank) : { rank: 0 };
+      const rankMult = 1 + (rank.rank || 0) * 0.25;
+      const contrib = Math.round(45 * rankMult);
       const realm = Data.getRealm(state.player.realmIndex);
-      const exp = Math.round(Math.max(25, realm.cultivationRate * 34));
-      const stones = Math.round((state.player.realmIndex + 1) * 18);
+      const exp = Math.round(Math.max(45, realm.cultivationRate * 65));
+      const stones = Math.round((state.player.realmIndex + 1) * 32 * (1 + (rank.rank || 0) * 0.15));
       state.sect.contribution += contrib;
       state.sect.totalContrib = (state.sect.totalContrib || 0) + contrib;
       Engine.grantExp(state, exp);
       state.player.stones += stones;
-      Engine.addLog(state, 'event', `完成一趟【${Data.getSect(state.sect.id).name}】巡山悬赏：贡献 +${contrib}、修为 +${exp}、灵石 +${stones}。`);
+
+      let matNote = '';
+      if (Utils.chance(0.25)) {
+        const matId = (state.player.realmIndex || 0) >= 8 ? 'mat_beast_core' : 'mat_spirit_herb';
+        if (Data.ITEMS[matId]) {
+          Engine.addItem(state, matId, 1);
+          matNote = `、顺手采得【${Data.ITEMS[matId].name}】×1`;
+        }
+      }
+      Engine.addLog(state, 'event', `完成一趟【${Data.getSect(state.sect.id).name}】巡山悬赏：贡献 +${contrib}、修为 +${exp}、灵石 +${stones}${matNote}（余 ${state.sect.taskCharges}/${tk.max} 令）。`);
       return { ok: true, contrib, exp, stones };
     },
 
@@ -840,12 +1144,26 @@
 
     buySectItem(state, entryId) {
       if (!state.sect || !state.sect.id) return { ok: false, msg: '尚未拜入宗门' };
-      const entry = (Data.SECT_SHOP || []).find((x) => x.id === entryId);
-      if (!entry) return { ok: false };
+      const manuals = Data.getSectManuals ? Data.getSectManuals(state.sect.id) : [];
+      const entry = (Data.SECT_SHOP || []).find((x) => x.id === entryId) || manuals.find((x) => x.id === entryId);
+      if (!entry) return { ok: false, msg: '本宗门无此可兑换物品。' };
+      const curRank = state.sect.rank || 0;
+      if (entry.reqRank && curRank < entry.reqRank) {
+        const rName = Data.getSectRank ? Data.getSectRank(entry.reqRank).name : '更高职阶';
+        return { ok: false, msg: `需晋升为【${rName}】方可兑换此传承。` };
+      }
+      const item = Data.ITEMS[entry.itemId];
+      if (!item) return { ok: false };
+      if (item.type === 'book' && state.skills && state.skills.owned && state.skills.owned[item.skillId]) {
+        return { ok: false, msg: '你已习得此功法，无需重复兑换。' };
+      }
+      if ((item.type === 'book' || item.type === 'support') && Engine.getItemCount(state, item.id) > 0) {
+        return { ok: false, msg: '行囊中已有此典籍，请先研读。' };
+      }
       if (state.sect.contribution < entry.cost) return { ok: false, msg: '宗门贡献不足！' };
       state.sect.contribution -= entry.cost;
       Engine.addItem(state, entry.itemId, entry.qty || 1);
-      Engine.addLog(state, 'loot', `消耗 ${entry.cost} 宗门贡献兑换【${Data.ITEMS[entry.itemId].name}】×${entry.qty || 1}。`);
+      Engine.addLog(state, 'loot', `消耗 ${entry.cost} 宗门贡献兑换【${item.name}】×${entry.qty || 1}。`);
       return { ok: true };
     },
 
@@ -904,11 +1222,16 @@
     divineGear(state, uid) {
       const gear = Engine.getGear(state, uid);
       if (!gear || !gear.affixes || gear.affixes.length === 0) return { ok: false, msg: '该装备无词条可祝福。' };
+      Engine.ensureGearSpirit(gear);
+      if (gear.tempered) return { ok: false, msg: '已淬火定型的法器不可再祝福。' };
+      const potCost = Engine.CRAFT_POT_COST.divine;
+      if (gear.spiritPot < potCost) return { ok: false, msg: `造化祝福需器韵 ${potCost}（余 ${gear.spiritPot}）。` };
       if (Engine.getItemCount(state, 'mat_divine_jade') <= 0) {
         return { ok: false, msg: '需消耗 1 枚【造化玉】（镇妖塔/词缀秘境/坊市/宗门可得）。' };
       }
       Engine.removeItem(state, 'mat_divine_jade', 1);
       gear.affixes = gear.affixes.map((af) => {
+        if (af.tier === 0) return af; // T0 超阶词条不降级
         const def = Data.getAffixDef(af.id);
         if (!def || !def.ranges[gear.rarity]) return af;
         const [min, max] = def.ranges[gear.rarity];
@@ -918,9 +1241,13 @@
           : Utils.randInt(Math.round(low), Math.round(max));
         return { ...af, value: val, tier: Engine.calcAffixTier(def, gear.rarity, val) };
       });
+      const res = Engine.Actions._trySpiritResonance(state, gear, gear.affixes);
+      if (!res.triggered) gear.spiritPot = Math.max(0, gear.spiritPot - potCost);
+      gear.craftCount = (gear.craftCount || 0) + 1;
       Engine.recalcStats(state, false);
-      Engine.addLog(state, 'break', `【造化祝福】以造化玉重塑【${Engine.getGearDisplayName(gear)}】词条数值与 T 阶！`);
-      return { ok: true };
+      const resNote = res.triggered ? ' ✦【器灵共鸣】未损器韵！' : `（耗器韵 ${potCost}，余 ${gear.spiritPot}）`;
+      Engine.addLog(state, 'break', `【造化祝福】以造化玉重塑【${Engine.getGearDisplayName(gear)}】词条数值与 T 阶${resNote}`);
+      return { ok: true, resonance: res.triggered };
     },
 
     chooseFate(state, fateId) {
@@ -983,7 +1310,7 @@
         if (foe.isBoss) {
           Engine.addItem(state, 'mat_divine_jade', 1);
           const eqId = Engine.pickRandomEquipTemplate(realmIdx);
-          const added = Engine.addItem(state, eqId, 1);
+          const eqDrop = Engine.addDropItem ? Engine.addDropItem(state, eqId, 1) : null;
           const isTpMilestone = (floor === 30 || floor === 60 || floor === 100);
           const tpFlag = `tower_tp_${floor}`;
           if (isTpMilestone && !state.flags[tpFlag]) {
@@ -996,7 +1323,10 @@
             if (gotAt > 0) rewardNotes.push('图谱点 +1');
           }
           rewardNotes.push('【造化玉】×1');
-          if (Array.isArray(added) && added[0]) rewardNotes.push(`【${Engine.getGearDisplayName(added[0])}】`);
+          if (eqDrop) {
+            eqDrop.keptGear.forEach((g) => rewardNotes.push(`【${Engine.getGearDisplayName(g)}】`));
+            if (eqDrop.autoSoldCount > 0) rewardNotes.push(`自动售出+${eqDrop.autoSoldStones}灵石`);
+          }
           const mrFlag = `tower_mr_${floor}`;
           if (!state.flags[mrFlag] && Engine.Actions._grantManualOrRune) {
             state.flags[mrFlag] = true;
@@ -1184,11 +1514,14 @@
       const gB = Engine.getGear(state, uidB);
       if (!gA || !gB) return { ok: false, msg: '装备不存在' };
       if (gA.locked || gB.locked) return { ok: false, msg: '请先解锁待融合的装备（词条锁不受影响）。' };
+      if (gA.tempered || gB.tempered) return { ok: false, msg: '已淬火定型的法器不可再参与器炉融合。' };
+      Engine.ensureGearSpirit(gA);
+      Engine.ensureGearSpirit(gB);
       const tA = Data.ITEMS[gA.templateId];
       const tB = Data.ITEMS[gB.templateId];
       if (!tA || !tB || tA.slot !== tB.slot) return { ok: false, msg: '只能融合相同部位的装备。' };
       if (tA.uniqueEffect || tB.uniqueEffect) return { ok: false, msg: '奇遇异宝不可参与融合。' };
-      const costMap = { common: 100, spirit: 240, mystic: 560, earth: 1200 };
+      const costMap = { common: 180, spirit: 600, mystic: 1800, earth: 5500 };
       const cost = costMap[gA.rarity] || 240;
       if (state.player.stones < cost) return { ok: false, msg: `融合需灵石 ${cost}。` };
       state.player.stones -= cost;
@@ -1203,7 +1536,7 @@
         if (af.slot === 'suffix' && suf >= cap.maxSuf) return false;
         const copy = { ...af };
         const def = Data.getAffixDef(copy.id);
-        if (def && def.ranges && def.ranges[gA.rarity]) {
+        if (copy.tier !== 0 && def && def.ranges && def.ranges[gA.rarity]) {
           const [mn, mx] = def.ranges[gA.rarity];
           copy.value = Utils.clamp(copy.value, mn, mx);
           copy.tier = Engine.calcAffixTier(def, gA.rarity, copy.value);
@@ -1213,7 +1546,12 @@
         if (copy.slot === 'prefix') pre++; else suf++;
         return true;
       };
-      // 优先保住两件各自的锁定词条！
+      // 优先继承天成灵纹与双方各自锁定的词条！
+      let inheritedInnate = null;
+      const inA = gA.innateAffixId ? (gA.affixes || []).find((a) => a.id === gA.innateAffixId) : null;
+      const inB = gB.innateAffixId ? (gB.affixes || []).find((a) => a.id === gB.innateAffixId) : null;
+      if (inA && tryAdd(inA)) inheritedInnate = inA.id;
+      else if (inB && tryAdd(inB)) inheritedInnate = inB.id;
       if (gA.lockedAffixId) tryAdd((gA.affixes || []).find((a) => a.id === gA.lockedAffixId));
       if (gB.lockedAffixId) tryAdd((gB.affixes || []).find((a) => a.id === gB.lockedAffixId));
       // 其余词条从两件剩余池中随机抽取填充
@@ -1224,11 +1562,17 @@
         tryAdd(af);
       }
       gA.affixes = keep;
-      gA.lockedAffixId = keep[0] ? keep[0].id : null;
+      gA.innateAffixId = inheritedInnate;
+      const nonInnate = keep.find((a) => a.id !== inheritedInnate);
+      gA.lockedAffixId = nonInnate ? nonInnate.id : null;
+      // 融合重塑器韵：保留较高余韵并微幅回补，归零递增计数
+      gA.maxSpiritPot = Math.max(gA.maxSpiritPot, gB.maxSpiritPot);
+      gA.spiritPot = Math.min(gA.maxSpiritPot, Math.max(gA.spiritPot, gB.spiritPot, 10) + 8);
+      gA.craftCount = 0;
       state.gearBag = state.gearBag.filter((x) => x.uid !== uidB);
       if (state.heirloomUid === uidB) state.heirloomUid = null;
       state.stats.fuses = (state.stats.fuses || 0) + 1;
-      Engine.addLog(state, 'break', `【器炉融合】消耗 ${cost} 灵石与副胚，融成【${Engine.getGearDisplayName(gA)}】（共 ${keep.length} 条词条）！`);
+      Engine.addLog(state, 'break', `【器炉融合】消耗 ${cost} 灵石与副胚，融成【${Engine.getGearDisplayName(gA)}】（共 ${keep.length} 条词条，器韵 ${gA.spiritPot}/${gA.maxSpiritPot}）！`);
       return { ok: true, gear: gA, cost };
     },
 
@@ -1294,9 +1638,28 @@
         state.player.stones += stBonus;
         return { fallback: true, text: `残卷已通，化作悟道 +${insBonus}、灵石 +${stBonus}` };
       }
+      const prof = Engine.analyzePlayerBuild ? Engine.analyzePlayerBuild(state) : null;
+      const coreSet = prof ? new Set(prof.coreStats || []) : null;
+      const matchesBuild = (it) => {
+        if (!coreSet || !it) return false;
+        if (it.type === 'book' && Data.SKILLS && Data.SKILLS[it.skillId]) {
+          const sk = Data.SKILLS[it.skillId];
+          if (sk.bonusPerLevel && Object.keys(sk.bonusPerLevel).some((k) => sk.bonusPerLevel[k] > 0 && coreSet.has(k))) return true;
+          const act = sk.unlocksActive && Data.ACTIVE_SKILLS && Data.ACTIVE_SKILLS[sk.unlocksActive];
+          const tags = (act && act.tags) || [];
+          if (tags.includes('剧毒') && (coreSet.has('poisonMult') || coreSet.has('poisonChance') || coreSet.has('dotMult'))) return true;
+          if (tags.includes('雷霆') && (coreSet.has('thunderMult') || coreSet.has('shockChance'))) return true;
+          if (tags.includes('火焰') && (coreSet.has('burnMult') || coreSet.has('burnChance'))) return true;
+          if (tags.includes('寒冰') && (coreSet.has('iceMult') || coreSet.has('chillChance'))) return true;
+          if (tags.includes('斩击') && coreSet.has('swordMult')) return true;
+          if ((tags.includes('体魄') || tags.includes('护盾')) && (coreSet.has('def') || coreSet.has('shieldGain') || coreSet.has('dmgReduce'))) return true;
+        }
+        return false;
+      };
       const chosen = Utils.weightedPick(cands, (it) => {
         const idx = rOrder.indexOf(it.rarity || 'common');
-        return idx === 0 ? 12 : idx === 1 ? 9 : idx === 2 ? 6 : 3;
+        const baseW = idx === 0 ? 12 : idx === 1 ? 9 : idx === 2 ? 6 : 3;
+        return matchesBuild(it) ? Math.round(baseW * 2.2) : baseW;
       });
       if (!chosen) return null;
       Engine.addItem(state, chosen.id, 1);
@@ -1331,96 +1694,243 @@
       return { boon: chosen, text: `觉醒道痕【${chosen.name}】（${chosen.desc}）` };
     },
 
-    _grantBuff(state, idOrTrue) {
+    _grantBuff(state, idOrTrue, opts) {
       if (!Data.EXPLORE_BUFFS || !Data.EXPLORE_BUFFS.length) return null;
       if (!Array.isArray(state.tempBuffs)) state.tempBuffs = [];
-      const maxBuffs = Data.MAX_EXPLORE_BUFFS || 3;
-      const def = typeof idOrTrue === 'string'
-        ? Data.getExploreBuff(idOrTrue)
-        : Utils.pick(Data.EXPLORE_BUFFS);
+      const wantDebuff = Boolean(opts && opts.debuff);
+      let def = null;
+      if (typeof idOrTrue === 'string') {
+        def = Data.getExploreBuff(idOrTrue);
+      } else {
+        const pool = Data.EXPLORE_BUFFS.filter((b) => Boolean(b.isDebuff) === wantDebuff);
+        def = Utils.pick(pool);
+      }
       if (!def) return null;
+      const isDeb = Boolean(def.isDebuff);
+      const cap = isDeb ? (Data.MAX_EXPLORE_DEBUFFS || 2) : (Data.MAX_EXPLORE_BUFFS || 3);
       const existing = state.tempBuffs.find((tb) => tb.id === def.id);
-      const addCharges = def.charges || 25;
+      const addCharges = def.charges || (isDeb ? 15 : 25);
       if (existing) {
         existing.charges = Math.min(addCharges * 2, (existing.charges || 0) + addCharges);
       } else {
-        if (state.tempBuffs.length >= maxBuffs) {
-          state.tempBuffs.shift();
+        const sameKindIdxs = [];
+        state.tempBuffs.forEach((tb, i) => {
+          const d = Data.getExploreBuff(tb.id);
+          if (Boolean(d && d.isDebuff) === isDeb) sameKindIdxs.push(i);
+        });
+        while (sameKindIdxs.length >= cap) {
+          const rm = sameKindIdxs.shift();
+          state.tempBuffs.splice(rm, 1);
+          for (let j = 0; j < sameKindIdxs.length; j++) sameKindIdxs[j] -= 1;
         }
         state.tempBuffs.push({ id: def.id, charges: addCharges });
       }
       Engine.recalcStats(state, false);
-      return { buff: def, text: `获灵佑【${def.name}】（${addCharges}场：${def.desc}）` };
+      const text = isDeb
+        ? `染煞厄【${def.name}】（${addCharges}场：${def.desc}）`
+        : `获灵佑【${def.name}】（${addCharges}场：${def.desc}）`;
+      return { buff: def, text };
     },
 
-    // --- 手动历练：连环远行（4 幕连续）与主线优先触发 ---
-    _triggerExploreEvent(state, zone, recentIds) {
-      const recent = Array.isArray(recentIds) ? recentIds : [];
-      const canTriggerEv = (ev) => {
-        if (!ev) return false;
-        if (ev.zones && ev.zones.length > 0 && !ev.zones.includes(zone.id)) return false;
-        if (ev.minRealm !== undefined && state.player.realmIndex < ev.minRealm) return false;
-        if (ev.requireFlag && !state.flags[ev.requireFlag]) return false;
-        if (ev.forbidFlag && state.flags[ev.forbidFlag]) return false;
-        if (ev.minAffinity) {
-          const rec = state.npcs[ev.minAffinity.id];
-          if (!rec || !rec.met || rec.affinity < ev.minAffinity.val) return false;
+    // --- 统一漫行历练：主线线索自然融入奇遇与红尘，无固定拼盘感 ---
+    _getEventNpc(ev) {
+      if (!ev || !Data.NPCS) return null;
+      if (ev.requireCompanion && Data.NPCS[ev.requireCompanion]) return Data.NPCS[ev.requireCompanion];
+      if (ev.minAffinity && ev.minAffinity.id && Data.NPCS[ev.minAffinity.id]) return Data.NPCS[ev.minAffinity.id];
+      for (const ch of ev.choices || []) {
+        const effs = [ch.effect, ch.success, ch.fail].filter(Boolean);
+        for (const e of effs) {
+          if (e.unlockNpc && Data.NPCS[e.unlockNpc]) return Data.NPCS[e.unlockNpc];
+          if (e.affinity && e.affinity.id && Data.NPCS[e.affinity.id]) return Data.NPCS[e.affinity.id];
         }
-        if (ev.requireCompanion) {
-          const rec = state.npcs[ev.requireCompanion];
-          if (!rec || !rec.companion) return false;
-        }
-        if (ev.requireAscension && ((state.meta && state.meta.ascensions) || 0) < ev.requireAscension) return false;
-        if (ev.requireTribulation && (state.tribulation || 0) < ev.requireTribulation) return false;
-        if (ev.requireAscendancy && !(state.ascendancy && state.ascendancy.id)) return false;
-        return true;
+      }
+      return null;
+    },
+
+    _canTriggerEvent(state, ev, zone) {
+      if (!ev) return false;
+      if (ev.zones && ev.zones.length > 0 && !ev.zones.includes(zone.id)) return false;
+      if (ev.minRealm !== undefined && state.player.realmIndex < ev.minRealm) return false;
+      if (ev.requireFlag && !state.flags[ev.requireFlag]) return false;
+      if (ev.forbidFlag && state.flags[ev.forbidFlag]) return false;
+      if (ev.minAffinity) {
+        const rec = state.npcs[ev.minAffinity.id];
+        if (!rec || !rec.met || rec.affinity < ev.minAffinity.val) return false;
+      }
+      if (ev.requireCompanion) {
+        const rec = state.npcs[ev.requireCompanion];
+        if (!rec || !rec.companion) return false;
+      }
+      if (ev.requireAscension && ((state.meta && state.meta.ascensions) || 0) < ev.requireAscension) return false;
+      if (ev.requireTribulation && (state.tribulation || 0) < ev.requireTribulation) return false;
+      if (ev.requireAscendancy && !(state.ascendancy && state.ascendancy.id)) return false;
+      return true;
+    },
+
+    getZoneRumor(state, zoneId) {
+      const zone = Data.getZone(zoneId || (state.idle && state.idle.zoneId));
+      if (!zone) return null;
+      const meetEv = Data.EVENTS.find((ev) => ev.id && ev.id.startsWith('ev_meet_') && Engine.Actions._canTriggerEvent(state, ev, zone));
+      if (meetEv) {
+        const npc = Engine.Actions._getEventNpc(meetEv);
+        if (npc) return { kind: 'meet', npc, text: `传闻：此地偶有【${npc.name}】现身` };
+      }
+      const storyEv = Data.EVENTS.find((ev) => (ev.minAffinity || ev.requireCompanion) && Engine.Actions._canTriggerEvent(state, ev, zone));
+      if (storyEv) {
+        const npc = Engine.Actions._getEventNpc(storyEv);
+        if (npc) return { kind: 'story', npc, text: `红尘：似乎能与【${npc.name}】续缘` };
+      }
+      return null;
+    },
+
+    _triggerExploreEvent(state, zone) {
+      const recent = Array.isArray(state.recentEvents) ? state.recentEvents : [];
+      const nextQuest = (Data.MAIN_QUESTS || []).find((q) => !state.flags[q.doneFlag]);
+      const mqNeeded = nextQuest ? (nextQuest.cluesNeeded || 2) : 0;
+      const mqReady = Boolean(
+        nextQuest &&
+        (state.player.realmIndex || 0) >= (nextQuest.minRealm || 0) &&
+        (state.mqClues || 0) >= mqNeeded
+      );
+      const mqEv = (nextQuest && nextQuest.eventId)
+        ? Data.EVENTS.find((ev) => ev.id === nextQuest.eventId)
+        : null;
+      const mqCanHere = Boolean(mqReady && mqEv && Engine.Actions._canTriggerEvent(state, mqEv, zone));
+
+      // 线索齐备且已连续 2 次未遇正幕时兜底触发，避免非酋卡死
+      if (mqCanHere && (state.mqFullMisses || 0) >= 2) {
+        state.activeEvent = { eventId: mqEv.id, zoneId: zone.id };
+        Engine.addLog(state, 'event', `【主线交汇】你在【${zone.name}】漫行时，过往线索尽数串联，触发【${mqEv.title}】！`);
+        return mqEv;
+      }
+
+      // 筛选候选事件：未攒够线索前不抽出主线正幕，让主线随游历自然酝酿
+      const candidates = Data.EVENTS.filter((ev) => {
+        if (ev.isMain && (!mqCanHere || (mqEv && ev.id !== mqEv.id))) return false;
+        return Engine.Actions._canTriggerEvent(state, ev, zone);
+      });
+      const maxBlock = Math.min(recent.length, Math.max(3, Math.floor(candidates.length * 0.55)));
+      const recentBlock = recent.slice(-maxBlock);
+      const fresh = candidates.filter((ev) => !recentBlock.includes(ev.id));
+      const pool = (fresh.length > 0 ? fresh : candidates).slice();
+
+      const weightOf = (ev) => {
+        if (ev.__procedural) return ev.weight;
+        let w = ev.weight || 10;
+        if (ev.isMain && mqCanHere) return 160; // 线索齐备后高权重自然融入（非生硬强制）
+        const isMeet = Boolean(ev.id && ev.id.startsWith('ev_meet_'));
+        const isNpcStory = Boolean(ev.minAffinity || ev.requireCompanion);
+        if (isMeet) w *= 1.7;
+        else if (isNpcStory) w *= 1.55;
+        else if (ev.forbidFlag) w *= 1.35; // 优先展示未经历过的一次性手写故事
+        return w;
       };
 
-      // 1. 若当前主线幕在本地且满足条件，100% 优先触发主线，避免反复刷随机事件卡主线
-      const nextQuest = (Data.MAIN_QUESTS || []).find((q) => !state.flags[q.doneFlag]);
-      if (nextQuest && nextQuest.eventId) {
-        const mqEv = Data.EVENTS.find((ev) => ev.id === nextQuest.eventId);
-        if (mqEv && canTriggerEv(mqEv)) {
-          state.activeEvent = { eventId: mqEv.id, zoneId: zone.id };
-          Engine.addLog(state, 'event', `【主线推进】你在【${zone.name}】触发主线：【${mqEv.title}】！`);
-          return mqEv;
-        }
+      // 程序化罐头事件按当前手写池权重动态占 ~14%（手写事件与红尘故事始终占 85%+ 主导）
+      if (typeof Engine.generateProceduralEvent === 'function') {
+        const handWeight = pool.reduce((sum, ev) => sum + weightOf(ev), 0);
+        const procW = Math.max(6, Math.min(28, Math.round(handWeight * 0.15)));
+        pool.push({ __procedural: true, weight: procW });
       }
 
-      // 2. 筛选常规/NPC/奇遇事件，优先避开本次远行刚触发过的事件
-      const candidates = Data.EVENTS.filter(canTriggerEv);
-      const fresh = candidates.filter((ev) => !recent.includes(ev.id));
-      const pool = (fresh.length > 0 ? fresh : candidates).slice();
-      if (typeof Engine.generateProceduralEvent === 'function') {
-        pool.push({ __procedural: true, weight: 95 });
-      }
-      const picked = Utils.weightedPick(pool, (ev) => ev.weight || 10);
+      const picked = Utils.weightedPick(pool, weightOf);
       if (!picked) return null;
+
+      const makeChoiceOrder = (ev) => {
+        if (!ev || ev.isMain || !Array.isArray(ev.choices) || ev.choices.length < 2) return null;
+        const arr = ev.choices.map((_, i) => i);
+        for (let i = arr.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          const tmp = arr[i]; arr[i] = arr[j]; arr[j] = tmp;
+        }
+        return arr;
+      };
 
       if (picked.__procedural) {
         let gen = Engine.generateProceduralEvent(state, zone);
-        for (let k = 0; k < 3 && gen && recent.includes(gen.id); k++) {
+        for (let k = 0; k < 4 && gen && recent.includes(gen.id); k++) {
           gen = Engine.generateProceduralEvent(state, zone);
         }
-        state.activeEvent = { eventId: gen.id, zoneId: zone.id, eventData: gen };
-        Engine.addLog(state, 'event', `你在【${zone.name}】历练，触发：${gen.title}！`);
+        state.activeEvent = { eventId: gen.id, zoneId: zone.id, eventData: gen, choiceOrder: makeChoiceOrder(gen) };
+        Engine.addLog(state, 'event', `你在【${zone.name}】漫行，偶遇：${gen.title}。`);
         return gen;
       }
 
-      state.activeEvent = { eventId: picked.id, zoneId: zone.id };
-      Engine.addLog(state, 'event', `你在【${zone.name}】历练，触发见闻：【${picked.title}】！`);
+      state.activeEvent = { eventId: picked.id, zoneId: zone.id, choiceOrder: makeChoiceOrder(picked) };
+      const npc = Engine.Actions._getEventNpc(picked);
+      const tag = picked.isMain ? '【主线交汇】' : npc ? '【红尘奇缘】' : '';
+      Engine.addLog(state, npc ? 'npc' : 'event', `${tag}你在【${zone.name}】漫行，触发：【${picked.title}】！`);
       return picked;
+    },
+
+    _recordRecentEvent(state, eventId) {
+      if (!eventId) return;
+      if (!Array.isArray(state.recentEvents)) state.recentEvents = [];
+      state.recentEvents = state.recentEvents.filter((id) => id !== eventId);
+      state.recentEvents.push(eventId);
+      if (state.recentEvents.length > 14) {
+        state.recentEvents = state.recentEvents.slice(-14);
+      }
+    },
+
+    _grantJourneyMilestone(state, zone) {
+      const p = state.player;
+      const realm = Data.getRealm(p.realmIndex);
+      const extras = [];
+      const expBonus = Math.round(Math.max(45, realm.cultivationRate * 55 * (zone.cultMult || 1)));
+      const stoneBonus = Math.max(35, (p.realmIndex + 1) * 35);
+      Engine.grantExp(state, expBonus);
+      p.stones += stoneBonus;
+      extras.push(`修为 +${expBonus}`, `灵石 +${stoneBonus}`);
+
+      if (Engine.rollZoneLoot) {
+        const zl = Engine.rollZoneLoot(state, zone, {
+          zoneEff: 1,
+          mult: 1.25,
+          guaranteedEquip: true,
+          allowAutoSell: true,
+          skipRare: false
+        });
+        zl.gear.forEach((g) => extras.push(`获【${Engine.getGearDisplayName(g)}】`));
+        zl.items.forEach((iid) => {
+          const it = Data.ITEMS[iid];
+          if (it) extras.push(`★获【${it.name}】`);
+        });
+        if (zl.autoSoldCount > 0) extras.push(`自动售${zl.autoSoldCount}件+${zl.autoSoldStones}灵石`);
+      }
+
+      const mr = Engine.Actions._grantManualOrRune(state, { kind: 'any', preferUnowned: true });
+      if (mr) extras.push(mr.text);
+
+      let boonName = null;
+      let buffName = null;
+      if (Utils.chance(0.50) && (state.boons || []).length < (Data.MAX_EXPLORE_BOONS || 8)) {
+        const br = Engine.Actions._grantBoon(state, true);
+        if (br) {
+          extras.push(br.text);
+          if (br.boon) boonName = br.boon.name;
+        }
+      } else {
+        const fr = Engine.Actions._grantBuff(state, true);
+        if (fr) {
+          extras.push(fr.text);
+          if (fr.buff) buffName = fr.buff.name;
+        }
+      }
+
+      Engine.addLog(state, 'break', `【行万里路·顿悟】累计游历 ${state.stats.explores} 次，心有所感！额外收获：${extras.join('、')}。`);
+      return { extras, boonName, buffName };
     },
 
     explore(state, opts) {
       const options = opts || {};
       let pausedIdle = false;
       if (state.idle.enabled) {
-        if (options.autoPauseIdle) {
+        if (options.autoPauseIdle !== false) {
           state.idle.enabled = false;
           state.idle.resting = false;
           pausedIdle = true;
-          Engine.addLog(state, 'system', '已自动暂停托管，启程外出历练。');
+          Engine.addLog(state, 'system', '已自动暂停托管，启程随缘漫行。');
         } else {
           return { ok: false, msg: '请先关闭系统托管，再外出历练。' };
         }
@@ -1436,123 +1946,28 @@
       state.player.energy -= cost;
       state.stats.explores = (state.stats.explores || 0) + 1;
       state.lastBattleReport = null;
+      state.journey = { open: true, zoneId: zone.id, lastResult: null };
 
-      const totalSteps = 4;
-      state.activeExpedition = {
-        zoneId: zone.id,
-        step: 1,
-        totalSteps,
-        phase: 'event',
-        lastSummary: null,
-        completionBonus: null,
-        recentEventIds: []
-      };
-
-      const ev = Engine.Actions._triggerExploreEvent(state, zone, []);
+      const ev = Engine.Actions._triggerExploreEvent(state, zone);
       if (!ev) {
         const gain = Math.round(state.computed.cultPerSec * 12);
         Engine.grantExp(state, gain);
         const msg = `你在【${zone.name}】四处游历，虽无特别奇遇，却也领略山川灵气，修为 +${gain}。`;
         Engine.addLog(state, 'event', msg);
-        state.activeExpedition.phase = 'summary';
-        state.activeExpedition.lastSummary = { title: '山川漫行', log: msg, extras: [`修为 +${gain}`] };
+        const milestone = (state.stats.explores % 4 === 0) ? Engine.Actions._grantJourneyMilestone(state, zone) : null;
+        state.journey.lastResult = { title: '山川漫行', log: msg, extras: [`修为 +${gain}`], milestone };
         return { ok: true, pausedIdle };
       }
       return { ok: true, event: ev, pausedIdle };
     },
 
-    nextExpeditionStep(state) {
-      const exp = state.activeExpedition;
-      if (!exp || exp.phase !== 'summary') {
-        return { ok: false, msg: '当前没有可继续的历练行程。' };
-      }
-      if (state.activeEvent || state.activeDungeon) {
-        return { ok: false, msg: '请先处理当前事件。' };
-      }
-      if (state.idle.enabled) {
-        state.idle.enabled = false;
-        state.idle.resting = false;
-      }
-      const zone = Data.getZone(exp.zoneId || state.idle.zoneId);
-      const cost = zone.energyCost || 10;
-      if (state.player.energy < cost) {
-        return { ok: false, msg: `精力不足（需 ${cost} 点，可饮用回神露或暂先收队）。` };
-      }
-      state.player.energy -= cost;
-      state.stats.explores = (state.stats.explores || 0) + 1;
-      state.lastBattleReport = null;
-
-      exp.step = (exp.step || 1) + 1;
-      exp.phase = 'event';
-      exp.lastSummary = null;
-
-      const ev = Engine.Actions._triggerExploreEvent(state, zone, exp.recentEventIds);
-      if (!ev) {
-        const gain = Math.round(state.computed.cultPerSec * 12);
-        Engine.grantExp(state, gain);
-        const msg = `你沿【${zone.name}】古道继续前行，沿途吐纳灵气，修为 +${gain}。`;
-        Engine.addLog(state, 'event', msg);
-        exp.lastSummary = { title: '沿途吐纳', log: msg, extras: [`修为 +${gain}`] };
-        exp.phase = exp.step >= exp.totalSteps ? 'done' : 'summary';
-        if (exp.phase === 'done') Engine.Actions._finishExpedition(state, exp);
-        return { ok: true };
-      }
-      return { ok: true, event: ev };
+    nextJourneyStep(state) {
+      return Engine.Actions.explore(state, { autoPauseIdle: true });
     },
 
-    _finishExpedition(state, exp) {
-      const zone = Data.getZone(exp.zoneId || state.idle.zoneId);
-      const p = state.player;
-      const realm = Data.getRealm(p.realmIndex);
-      const bonusExtras = [];
-      const expBonus = Math.round(Math.max(45, realm.cultivationRate * 55 * (zone.cultMult || 1)));
-      const stoneBonus = Math.max(35, (p.realmIndex + 1) * 35);
-      Engine.grantExp(state, expBonus);
-      p.stones += stoneBonus;
-      bonusExtras.push(`修为 +${expBonus}`, `灵石 +${stoneBonus}`);
-
-      if (Engine.rollZoneLoot) {
-        const zl = Engine.rollZoneLoot(state, zone, {
-          zoneEff: 1,
-          mult: 1.25,
-          guaranteedEquip: true,
-          allowAutoSell: false,
-          skipRare: false
-        });
-        zl.gear.forEach((g) => bonusExtras.push(`获【${Engine.getGearDisplayName(g)}】`));
-        zl.items.forEach((iid) => {
-          const it = Data.ITEMS[iid];
-          if (it) bonusExtras.push(`★获【${it.name}】`);
-        });
-      }
-
-      // 连环历练圆满：必得 1 本/枚匹配境界的未习得功法或符文（功法/符文主渠道之一）
-      const mr = Engine.Actions._grantManualOrRune(state, { kind: 'any', preferUnowned: true });
-      if (mr) bonusExtras.push(mr.text);
-
-      let boonName = null;
-      let buffName = null;
-      if (Utils.chance(0.50) && (state.boons || []).length < (Data.MAX_EXPLORE_BOONS || 8)) {
-        const br = Engine.Actions._grantBoon(state, true);
-        if (br) {
-          bonusExtras.push(br.text);
-          if (br.boon) boonName = br.boon.name;
-        }
-      } else {
-        const fr = Engine.Actions._grantBuff(state, true);
-        if (fr) {
-          bonusExtras.push(fr.text);
-          if (fr.buff) buffName = fr.buff.name;
-        }
-      }
-
-      exp.completionBonus = { extras: bonusExtras, boonName, buffName };
-      Engine.addLog(state, 'break', `【远行圆满】完成了【${zone.name}】共 ${exp.totalSteps} 幕连环历练！额外收获：${bonusExtras.join('、')}。`);
-    },
-
-    endExpedition(state, opts) {
+    endJourney(state, opts) {
       if (state.activeEvent) return { ok: false, msg: '请先做出当前事件抉择。' };
-      state.activeExpedition = null;
+      state.journey = null;
       state.lastBattleReport = null;
       if (opts && opts.resumeIdle && !state.idle.enabled) {
         Engine.Actions.toggleIdle(state, true);
@@ -1560,11 +1975,11 @@
       return { ok: true };
     },
 
-    goToMainQuest(state) {
+    goToQuestZone(state) {
       const nextQuest = (Data.MAIN_QUESTS || []).find((q) => !state.flags[q.doneFlag]);
       if (!nextQuest) return { ok: false, msg: '全部主线已圆满完成！' };
       if ((state.player.realmIndex || 0) < (nextQuest.minRealm || 0)) {
-        return { ok: false, msg: `需先突破至【${Data.getRealm(nextQuest.minRealm).name}】方可推进【${nextQuest.title}】。` };
+        return { ok: false, msg: `需先突破至【${Data.getRealm(nextQuest.minRealm).name}】方可听闻【${nextQuest.title}】的线索。` };
       }
       let targetZone = Data.getZone(state.idle.zoneId);
       if (Array.isArray(nextQuest.zones) && nextQuest.zones.length > 0 && !nextQuest.zones.includes(targetZone.id)) {
@@ -1579,10 +1994,7 @@
         state.idle.consecLosses = 0;
         state.idle.retreated = false;
         Engine.recalcStats(state, false);
-        Engine.addLog(state, 'system', `【主线指引】御风前往【${targetZone.name}】，准备推进【${nextQuest.title}】。`);
-      }
-      if (state.activeExpedition && state.activeExpedition.phase !== 'event') {
-        state.activeExpedition = null;
+        Engine.addLog(state, 'system', `御风前往【${targetZone.name}】，准备在此一带随缘漫行。`);
       }
       return Engine.Actions.explore(state, { autoPauseIdle: true });
     },
@@ -1605,47 +2017,77 @@
         if (choice.cost.energy && p.energy < choice.cost.energy) {
           return { ok: false, msg: `精力不足（需 ${choice.cost.energy}）` };
         }
+        const hpCost = choice.cost.hpPct ? Math.max(1, Math.round(c.maxHp * choice.cost.hpPct)) : 0;
+        if (hpCost && p.hp <= hpCost) {
+          return { ok: false, msg: `气血不足（需 ${hpCost}）` };
+        }
         if (choice.cost.stones) p.stones -= choice.cost.stones;
         if (choice.cost.energy) p.energy -= choice.cost.energy;
+        if (hpCost) p.hp = Math.max(1, p.hp - hpCost);
       }
 
       let outcome = choice.effect;
       if (choice.check) {
         const statVal = c[choice.check.stat] || 10;
-        const prob = Utils.clamp(choice.check.base + (statVal - 10) * choice.check.perPoint, 0.15, 0.95);
+        const prob = Utils.clamp(choice.check.base + (statVal - 10) * choice.check.perPoint, 0.12, 0.88);
         outcome = Utils.chance(prob) ? choice.success : choice.fail;
+      } else if (Array.isArray(choice.outcomes) && choice.outcomes.length > 0) {
+        outcome = Utils.weightedPick(choice.outcomes, (o) => (o && o.weight) || 1);
       }
 
       const zoneId = state.activeEvent.zoneId;
+      const zone = Data.getZone(zoneId || state.idle.zoneId);
       state.activeEvent = null;
+      Engine.Actions._recordRecentEvent(state, ev.id);
+
       let summary = null;
       if (outcome) {
         summary = Engine.Actions._applyOutcome(state, outcome, zoneId, { fromExplore: true });
       }
 
-      const exp = state.activeExpedition;
-      if (exp) {
-        if (!Array.isArray(exp.recentEventIds)) exp.recentEventIds = [];
-        if (ev.id && !exp.recentEventIds.includes(ev.id)) exp.recentEventIds.push(ev.id);
-        exp.lastSummary = {
+      // 将主线线索自然织入普通游历结果
+      let clueGain = null;
+      if (!ev.isMain) {
+        const nextQuest = (Data.MAIN_QUESTS || []).find((q) => !state.flags[q.doneFlag]);
+        if (nextQuest && (p.realmIndex || 0) >= (nextQuest.minRealm || 0)) {
+          const needed = nextQuest.cluesNeeded || 2;
+          const cur = state.mqClues || 0;
+          const inZone = !Array.isArray(nextQuest.zones) || nextQuest.zones.length === 0 || nextQuest.zones.includes(zone.id);
+          if (cur < needed) {
+            if (Utils.chance(inZone ? 0.85 : 0.45)) {
+              const snippet = (nextQuest.clueSnippets && nextQuest.clueSnippets[cur]) || `你在途中隐约听闻了关于【${nextQuest.title}】的新线索。`;
+              state.mqClues = cur + 1;
+              clueGain = { questTitle: nextQuest.title, cur: state.mqClues, needed, snippet, ready: state.mqClues >= needed };
+              Engine.addLog(state, 'event', `【主线线索 ${state.mqClues}/${needed}】${snippet}${state.mqClues >= needed ? '（线索已齐，正幕将随后续漫行自然浮现！）' : ''}`);
+            }
+          } else if (inZone) {
+            state.mqFullMisses = (state.mqFullMisses || 0) + 1;
+          }
+        }
+      }
+
+      // 后台每累计 4 次历练触发一次「行万里路 · 道心顿悟」（保留功法/符文 + 装备 + 道痕/灵佑节奏）
+      const milestone = (state.journey && state.journey.open && (state.stats.explores || 0) > 0 && state.stats.explores % 4 === 0)
+        ? Engine.Actions._grantJourneyMilestone(state, zone)
+        : null;
+
+      if (state.journey && state.journey.open) {
+        state.journey.zoneId = zone.id;
+        state.journey.lastResult = {
           title: ev.title,
           isMain: Boolean(ev.isMain),
-          choiceLabel: choice.label,
+          npcId: (Engine.Actions._getEventNpc(ev) || {}).id || null,
           log: (summary && summary.log) || (outcome && outcome.log) || '机缘已了。',
           extras: (summary && summary.extras) || [],
           battleSummary: summary && summary.battleSummary,
           battleWin: summary && summary.battleWin,
           boon: summary && summary.boon,
-          buff: summary && summary.buff
+          buff: summary && summary.buff,
+          clueGain,
+          milestone
         };
-        if (exp.step >= exp.totalSteps) {
-          exp.phase = 'done';
-          Engine.Actions._finishExpedition(state, exp);
-        } else {
-          exp.phase = 'summary';
-        }
       }
-      return { ok: true, summary, expedition: exp };
+      return { ok: true, summary, clueGain, milestone };
     },
 
     _applyOutcome(state, eff, zoneId, meta) {
@@ -1662,6 +2104,8 @@
         const wasDone = Boolean(state.flags[eff.setFlag]);
         state.flags[eff.setFlag] = true;
         if (!wasDone && /^mq_[1-6]_done$/.test(eff.setFlag)) {
+          state.mqClues = 0;
+          state.mqFullMisses = 0;
           // 每幕主线首次完成必赠一道随机本世道痕（或满额补偿）
           const br = Engine.Actions._grantBoon(state, true);
           if (br) {
@@ -1698,10 +2142,11 @@
       }
 
       if (eff.affinity && state.npcs[eff.affinity.id]) {
-        state.npcs[eff.affinity.id].affinity += eff.affinity.delta;
+        const delta = eff.affinity.delta || 0;
+        state.npcs[eff.affinity.id].affinity = Math.max(0, (state.npcs[eff.affinity.id].affinity || 0) + delta);
         Engine.recalcStats(state, false);
         const npc = Data.NPCS[eff.affinity.id];
-        if (npc) extras.push(`${npc.name}好感 +${eff.affinity.delta}`);
+        if (npc && delta !== 0) extras.push(`${npc.name}好感 ${delta > 0 ? '+' : ''}${delta}`);
       }
 
       let expGain = eff.exp || 0;
@@ -1709,6 +2154,12 @@
       if (expGain > 0) {
         Engine.grantExp(state, expGain);
         extras.push(`修为 +${expGain}`);
+      } else if (expGain < 0) {
+        const lost = Math.min(Math.max(0, Math.floor(p.exp || 0)), Math.abs(expGain));
+        if (lost > 0) {
+          p.exp = Math.max(0, (p.exp || 0) - lost);
+          extras.push(`损修为 ${lost}`);
+        }
       }
 
       let stoneGain = eff.stones || 0;
@@ -1716,6 +2167,12 @@
       if (stoneGain > 0) {
         p.stones += stoneGain;
         extras.push(`灵石 +${stoneGain}`);
+      } else if (stoneGain < 0) {
+        const lost = Math.min(Math.max(0, Math.floor(p.stones || 0)), Math.abs(stoneGain));
+        if (lost > 0) {
+          p.stones = Math.max(0, (p.stones || 0) - lost);
+          extras.push(`失灵石 ${lost}`);
+        }
       }
 
       if (eff.healPct) {
@@ -1727,12 +2184,26 @@
         p.hp = Math.max(1, p.hp - dmg);
         extras.push(`损血 ${dmg}`);
       }
+      if (eff.mpPct && eff.mpPct < 0) {
+        const lostMp = Math.min(Math.max(0, Math.floor(p.mp || 0)), Math.round(c.maxMp * Math.abs(eff.mpPct)));
+        if (lostMp > 0) {
+          p.mp = Math.max(0, p.mp - lostMp);
+          extras.push(`损灵力 ${lostMp}`);
+        }
+      }
       if (eff.energy) {
+        const before = p.energy;
         p.energy = Utils.clamp(p.energy + eff.energy, 0, p.maxEnergy);
+        const diff = Math.round(p.energy - before);
+        if (diff > 0) extras.push(`精力 +${diff}`);
+        else if (diff < 0) extras.push(`损精力 ${Math.abs(diff)}`);
       }
       if (eff.insight) {
-        p.insight = (p.insight || 0) + eff.insight;
-        extras.push(`悟道 +${eff.insight}`);
+        const before = p.insight || 0;
+        p.insight = Math.max(0, before + eff.insight);
+        const diff = p.insight - before;
+        if (diff > 0) extras.push(`悟道 +${diff}`);
+        else if (diff < 0) extras.push(`损悟道 ${Math.abs(diff)}`);
       }
       if (eff.talentPoints) {
         state.talents.points = (state.talents.points || 0) + eff.talentPoints;
@@ -1755,12 +2226,10 @@
       if (Array.isArray(eff.items)) {
         for (const it of eff.items) {
           if (Data.ITEMS[it.id]) {
-            const added = Engine.addItem(state, it.id, it.count || 1);
-            if (Array.isArray(added)) {
-              added.forEach((g) => extras.push(`获【${Engine.getGearDisplayName(g)}】`));
-            } else {
-              extras.push(`获【${Data.ITEMS[it.id].name}】×${it.count || 1}`);
-            }
+            const dr = Engine.addDropItem(state, it.id, it.count || 1);
+            dr.keptGear.forEach((g) => extras.push(`获【${Engine.getGearDisplayName(g)}】`));
+            if (dr.keptQty > 0) extras.push(`获【${Data.ITEMS[it.id].name}】×${dr.keptQty}`);
+            if (dr.autoSoldCount > 0) extras.push(`自动售【${Data.ITEMS[it.id].name}】+${dr.autoSoldStones}灵石`);
           }
         }
       }
@@ -1769,10 +2238,9 @@
         const z = Data.getZone(zoneId || state.idle.zoneId);
         const loot = Data.getZoneLoot && Data.getZoneLoot(z.id);
         const tplId = (loot && loot.equipPool && Utils.chance(0.65)) ? Utils.pick(loot.equipPool) : Engine.pickRandomEquipTemplate(p.realmIndex);
-        const added = Engine.addItem(state, tplId, 1, loot ? { biasIds: loot.affixBias, lucky: true, extraAffixChance: 0.30, overtierChance: (loot.overtierChance || 0.04) * 1.5 } : undefined);
-        if (Array.isArray(added) && added[0]) {
-          extras.push(`获【${Engine.getGearDisplayName(added[0])}】`);
-        }
+        const dr = Engine.addDropItem(state, tplId, 1, loot ? { biasIds: loot.affixBias, lucky: true, extraAffixChance: 0.30, overtierChance: (loot.overtierChance || 0.04) * 1.5 } : undefined);
+        dr.keptGear.forEach((g) => extras.push(`获【${Engine.getGearDisplayName(g)}】`));
+        if (dr.autoSoldCount > 0) extras.push(`自动售装备+${dr.autoSoldStones}灵石`);
       }
 
       if (eff.randomBook || eff.randomRune || eff.randomManual) {
@@ -1803,9 +2271,14 @@
         }
       }
 
+      if (eff.grantDebuff) {
+        const dr = Engine.Actions._grantBuff(state, eff.grantDebuff, { debuff: true });
+        if (dr) extras.push(dr.text);
+      }
+
       // 普通历练正向奇遇也有一定几率顺带触发道痕/灵佑
-      const hasPositive = expGain > 0 || stoneGain > 0 || eff.insight || eff.randomEquip || (Array.isArray(eff.items) && eff.items.length > 0);
-      if (meta && meta.fromExplore && hasPositive && !eff.noBoonRoll && !gotBoon && !gotBuff && !eff.grantBoon && !eff.grantBuff) {
+      const hasPositive = expGain > 0 || stoneGain > 0 || (eff.insight && eff.insight > 0) || eff.randomEquip || (Array.isArray(eff.items) && eff.items.length > 0);
+      if (meta && meta.fromExplore && hasPositive && !eff.isBad && !eff.grantDebuff && !eff.noBoonRoll && !gotBoon && !gotBuff && !eff.grantBoon && !eff.grantBuff) {
         if (Utils.chance(0.08) && (state.boons || []).length < (Data.MAX_EXPLORE_BOONS || 8)) {
           const br = Engine.Actions._grantBoon(state, true);
           if (br) {
@@ -1898,14 +2371,11 @@
       }
       const dg = Data.getDungeon(dungeonId);
       if (!dg) return { ok: false, msg: '秘境不存在' };
-      if (state.player.realmIndex < dg.reqRealm) {
-        return { ok: false, msg: `需达到【${Data.getRealm(dg.reqRealm).name}】方可踏入${dg.name}。` };
-      }
       if (state.player.energy < dg.energyCost) {
         return { ok: false, msg: `精力不足（需 ${dg.energyCost} 点）。` };
       }
       state.player.energy -= dg.energyCost;
-      state.activeExpedition = null;
+      state.journey = null;
       const modCount = Math.max(0, Math.min(3, (state.settings && Number(state.settings.dungeonModCount)) || 0));
       const pool = (Data.MAP_MODS || []).slice();
       const mods = [];
@@ -2028,8 +2498,10 @@
         state.player.stones += stoneG;
         const itemNotes = [];
         for (const it of b.items || []) {
-          Engine.addItem(state, it.id, it.count || 1);
-          itemNotes.push(`【${Data.ITEMS[it.id].name}】×${it.count || 1}`);
+          const dr = Engine.addDropItem(state, it.id, it.count || 1);
+          dr.keptGear.forEach((g) => itemNotes.push(`【${Engine.getGearDisplayName(g)}】`));
+          if (dr.keptQty > 0) itemNotes.push(`【${Data.ITEMS[it.id].name}】×${dr.keptQty}`);
+          if (dr.autoSoldCount > 0) itemNotes.push(`自动售【${Data.ITEMS[it.id].name}】+${dr.autoSoldStones}灵石`);
         }
         // 秘境通关必得本秘境主题功法/符文 1 件（优先未习得）；≥2 词缀额外再赠 1 件（不含道痕/灵佑）
         if (Data.getDungeonRewardPool) {
@@ -2083,7 +2555,7 @@
       }
       if (state.player.energy < dg.energyCost) return { ok: false, msg: `精力不足（需 ${dg.energyCost} 点）。` };
       state.player.energy -= dg.energyCost;
-      state.activeExpedition = null;
+      state.journey = null;
       const b = dg.clearBonus;
       const boss = Data.ENEMIES[dg.bossId];
       const bossStones = boss ? Utils.randInt(boss.stones[0], boss.stones[1]) : 0;
@@ -2093,15 +2565,19 @@
       state.player.stones += stoneG;
       const itemNotes = [];
       for (const it of b.items || []) {
-        Engine.addItem(state, it.id, it.count || 1);
-        itemNotes.push(`【${Data.ITEMS[it.id].name}】×${it.count || 1}`);
+        const dr = Engine.addDropItem(state, it.id, it.count || 1);
+        dr.keptGear.forEach((g) => itemNotes.push(`【${Engine.getGearDisplayName(g)}】`));
+        if (dr.keptQty > 0) itemNotes.push(`【${Data.ITEMS[it.id].name}】×${dr.keptQty}`);
+        if (dr.autoSoldCount > 0) itemNotes.push(`自动售【${Data.ITEMS[it.id].name}】+${dr.autoSoldStones}灵石`);
       }
       if (boss && Array.isArray(boss.drops)) {
         const dropMult = (state.computed && state.computed.dropMult) || 1;
         boss.drops.forEach((d) => {
           if (Utils.chance(Math.min(0.95, d.chance * dropMult * 0.85))) {
-            Engine.addItem(state, d.id, 1);
-            itemNotes.push(`【${Data.ITEMS[d.id].name}】×1`);
+            const dr = Engine.addDropItem(state, d.id, 1);
+            dr.keptGear.forEach((g) => itemNotes.push(`【${Engine.getGearDisplayName(g)}】`));
+            if (dr.keptQty > 0) itemNotes.push(`【${Data.ITEMS[d.id].name}】×${dr.keptQty}`);
+            if (dr.autoSoldCount > 0) itemNotes.push(`自动售【${Data.ITEMS[d.id].name}】+${dr.autoSoldStones}灵石`);
           }
         });
       }

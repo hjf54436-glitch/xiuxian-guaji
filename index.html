@@ -24,6 +24,7 @@
       <div class="top-actions">
         <button class="btn btn-jade" id="btn-toggle-idle" data-action="toggle-idle">托管：开启</button>
         <button class="btn btn-ghost btn-sm" id="btn-bgm" title="开关古风背景音乐">乐：开</button>
+        <button class="btn btn-ghost btn-sm" id="btn-bgm-next" title="切换下一首古风乐曲">换曲</button>
         <button class="btn btn-ghost btn-sm" id="btn-sfx" title="开关界面与战斗音效">声：开</button>
         <label class="top-vol-wrap" title="调节主音量（点“设置”可分别调音乐与音效）">
           <span class="top-vol-label">音</span>
@@ -102,30 +103,30 @@
       <div class="modal-body">
         <div class="mini-line" style="align-items:center">
           <span class="muted">主音量：<strong id="volume-label">35%</strong></span>
-          <input type="range" id="volume-slider" class="vol-range" min="0" max="100" value="35" style="width:200px" />
+          <input type="range" id="volume-slider" class="vol-range" min="0" max="100" value="35" style="width:15rem" />
         </div>
         <div class="mini-line" style="align-items:center">
           <span class="muted">背景音乐：<strong id="bgm-volume-label">100%</strong></span>
-          <input type="range" id="bgm-volume-slider" class="vol-range" min="0" max="100" value="100" style="width:200px" />
+          <input type="range" id="bgm-volume-slider" class="vol-range" min="0" max="100" value="100" style="width:15rem" />
         </div>
         <div class="mini-line" style="align-items:center">
           <span class="muted">界面音效：<strong id="sfx-volume-label">100%</strong></span>
-          <input type="range" id="sfx-volume-slider" class="vol-range" min="0" max="100" value="100" style="width:200px" />
+          <input type="range" id="sfx-volume-slider" class="vol-range" min="0" max="100" value="100" style="width:15rem" />
         </div>
         <div class="mini-line" style="align-items:center">
           <span class="muted">界面字号（4K/大屏适配）</span>
-          <select id="font-size-select" class="slot-select" style="width:220px;padding:3px 8px">
+          <select id="font-size-select" class="slot-select" style="width:17rem;padding:0.25rem 0.6rem">
             <option value="auto">自动（随屏幕分辨率适配）</option>
             <option value="sm">紧凑（13px）</option>
             <option value="md">标准（15px）</option>
             <option value="lg">偏大（17px）</option>
             <option value="xl">大号（19px）</option>
-            <option value="xxl">超大（21px）</option>
+            <option value="xxl">超大（22px）</option>
           </select>
         </div>
         <div class="mini-line" style="align-items:center">
-          <span class="muted">背景乐曲（10首古风）</span>
-          <select id="bgm-select" class="slot-select" style="width:220px;padding:3px 8px"></select>
+          <span class="muted">背景乐曲（14首古风）</span>
+          <select id="bgm-select" class="slot-select" style="width:17rem;padding:0.25rem 0.6rem"></select>
         </div>
         <p class="muted">系统每 15 秒自动保存至当前浏览器本地存储。你也可以手动导出或导入存档玉简。</p>
         <div class="btn-row">
@@ -154,8 +155,18 @@
         </div>
       </div>
       <div class="talent-legend" id="talent-legend"></div>
-      <div class="talent-svg-wrap">
-        <svg id="talent-svg" viewBox="20 -100 960 920" preserveAspectRatio="xMidYMid meet"></svg>
+      <div class="talent-svg-wrap" id="talent-svg-wrap">
+        <svg id="talent-svg" viewBox="0 -140 1000 1000" preserveAspectRatio="xMidYMid meet"></svg>
+        <div class="talent-dial-bar" id="talent-dial-bar">
+          <button class="btn btn-sm" data-action="talent-rotate" data-dir="-1" title="逆时针旋转星盘 15°（←）">◀ 逆转</button>
+          <span class="dial-readout" id="talent-dial-readout">全景 · 0°</span>
+          <button class="btn btn-sm" data-action="talent-rotate" data-dir="1" title="顺时针旋转星盘 15°（→）">顺转 ▶</button>
+          <span class="dial-sep"></span>
+          <button class="btn btn-sm btn-primary" id="btn-talent-zoom" data-action="talent-toggle-zoom">扇形放大</button>
+          <label class="dial-zoom-wrap" id="talent-zoom-wrap" title="调节扇形放大倍率">
+            <input type="range" id="talent-zoom-range" class="vol-range" min="135" max="230" value="175" />
+          </label>
+        </div>
       </div>
       <div class="talent-inspector" id="talent-inspector">
         <span class="muted">将鼠标悬停或单击任意星辰节点查看详情；再次点击或点击右侧按钮即可点亮。</span>
@@ -171,12 +182,26 @@
 
   <!-- 《苍溟志》世界观 / 成就 / 图鉴弹窗 -->
   <div class="modal-backdrop hidden" id="worldview-modal">
-    <div class="modal-card" style="width:min(720px,95vw);max-height:88vh;display:flex;flex-direction:column">
+    <div class="modal-card" style="width:min(58rem,95vw);max-height:90dvh;display:flex;flex-direction:column">
       <div class="modal-head">
         <h3>苍溟志 · 成就与图鉴</h3>
         <button class="btn-link" id="btn-close-worldview">关闭</button>
       </div>
       <div class="modal-body" id="worldview-body" style="overflow-y:auto"></div>
+    </div>
+  </div>
+
+  <!-- 炼器台（Crafting Bench）装备对比与祭炼弹窗 -->
+  <div class="modal-backdrop hidden" id="craft-modal">
+    <div class="modal-card craft-modal-card">
+      <div class="modal-head">
+        <div class="xi-row" style="gap:8px;flex-wrap:wrap">
+          <h3 id="craft-modal-title">炼器台 · 祭炼与对比</h3>
+          <span class="muted" id="craft-modal-res" style="font-size:0.821rem"></span>
+        </div>
+        <button class="btn btn-sm" id="btn-close-craft">关闭</button>
+      </div>
+      <div class="modal-body craft-modal-body" id="craft-modal-body"></div>
     </div>
   </div>
 
